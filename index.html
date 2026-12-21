@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>License Plate Generator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #10131b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #65a8ff;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: #1b202c;
+  border: 1px solid #30394c;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.balance {
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+  color: #62f5a5;
+  margin: 20px 0;
+}
+
+.plate {
+  background: white;
+  color: black;
+  border: 5px solid #222;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  font-size: 35px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+button {
+  background: #3478f6;
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #5590ff;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #414b60;
+  background: #111722;
+  color: white;
+  margin: 8px 0;
+}
+
+.active {
+  background: #16a36a;
+}
+
+.history-item {
+  padding: 10px;
+  border-bottom: 1px solid #30394c;
+}
+
+.status {
+  text-align: center;
+  color: #a7b8d3;
+  margin: 15px 0;
+}
+
+@media(max-width: 750px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head><div class="plate" id="plate">А000АА</div>
+
+<div class="status" id="result">
+  Создай игровой номер
+</div>
+
+<button id="playBtn" onclick="playUpgrade()">
+  Создать номер
+</button>
+
+<h3>Множители</h3>
+
+<div>
+  <button data-m="1.2" onclick="chooseMultiplier(1.2)">
+    x1.2
+  </button>
+
+  <button data-m="1.5" onclick="chooseMultiplier(1.5)">
+    x1.5
+  </button>
+
+  <button data-m="2" onclick="chooseMultiplier(2)">
+    x2
+  </button>
+
+  <button data-m="3" onclick="chooseMultiplier(3)">
+    x3
+  </button>
+
+  <button data-m="5" onclick="chooseMultiplier(5)">
+    x5
+  </button>
+
+  <button data-m="10" onclick="chooseMultiplier(10)">
+    x10
+  </button>
+</div>
+
+<h3>Размер игровой ставки в очках</h3>
+
+<button onclick="chooseBet(25,this)">25%</button>
+<button onclick="chooseBet(50,this)">50%</button>
+<button onclick="chooseBet(75,this)">75%</button>
+<button onclick="chooseBet(100,this)">100%</button>
+
+<input
+  id="customBet"
+  type="number"
+  min="1"
+  placeholder="Своё количество очков"
+/>
+
+<button onclick="openDeposit()">
+  Пополнить баланс
+</button>
+
+<button onclick="openWithdraw()">
+  Запросить перевод очков
+</button>
+
+<div id="balanceActions"></div>
+
+<h3>Мои заявки</h3>
+
+<div id="myRequests">
+  Загрузка заявок...
+</div>
+
+<input
+id="adminPassword"
+type="password"
+placeholder="Пароль администратора"
+/>
+
+<div id="adminRequests">
+  Заявки будут отображаться здесь
+</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://pfdrauvsxhilnvuwqkae.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentPlayer = null;
+let selectedMultiplier = 1.2;
+let selectedBetPercent = 25;
+let isPlaying = false;
+let isAdmin = false;
+
+const balanceElement = document.getElementById("balance");
+const statusElement = document.getElementById("status");
+const historyElement = document.getElementById("historyList");
+const plateElement = document.getElementById("plate");
+const resultElement = document.getElementById("result");
+const playButton = document.getElementById("playBtn");
+
+// Подключение
+async function connectServer() {
+  try {
+    statusElement.textContent = "Подключение к Supabase...";
+
+    const { data, error } =
+      await supabase.auth.signInAnonymously();
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    await loadPlayer();
+    await loadHistory();
+    await loadMyRequests();
+
+    statusElement.textContent = "Сервер подключен";
+  } catch (error) {
+    console.error(error);
+    statusElement.textContent = "Ошибка подключения";
+  }
+}
+
+// Профиль игрока
+async function loadPlayer() {
+  const { data, error } = await supabase
+    .from("players")
+    .select("*")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    const { data: newPlayer, error: insertError } =
+      await supabase
+        .from("players")
+        .insert({
+          id: currentUser.id,
+          balance: 1000
+        })
+        .select()
+        .single();
+
+    if (insertError) throw insertError;
+
+    currentPlayer = newPlayer;
+  } else {
+    currentPlayer = data;
+  }
+
+  updateBalance();
+}
+
+function updateBalance() {
+  if (!currentPlayer) return;
+
+  balanceElement.textContent =
+    Number(currentPlayer.balance).toLocaleString("ru-RU") + " ₽";
+}
+
+// Множитель
+function chooseMultiplier(multiplier) {
+  selectedMultiplier = multiplier;
+
+  document.querySelectorAll("[data-m]").forEach(button => {
+    button.classList.remove("active");
+
+    if (Number(button.dataset.m) === multiplier) {
+      button.classList.add("active");
+    }
+  });
+
+  resultElement.textContent = "Выбран множитель x" + multiplier;
+}
+
+// Процент
+function chooseBet(percent, button) {
+  selectedBetPercent = percent;
+
+  document.querySelectorAll("[data-bet]").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  if (button) button.classList.add("active");
+}
+
+// Генератор номера
+function makePlate() {
+  const letters = "АВЕКМНОРСТУХ";
+
+  const number = Math.floor(100 + Math.random() * 900);
+
+  const first = letters[Math.floor(Math.random() * letters.length)];
+  const second = letters[Math.floor(Math.random() * letters.length)];
+  const third = letters[Math.floor(Math.random() * letters.length)];
+
+  return first + number + second + third;
+}
+
+// Игровой раунд — генерация номера за виртуальные очки
+async function playUpgrade() {
+  if (isPlaying) return;
+
+  if (!currentUser || !currentPlayer) {
+    alert("Сервер не подключен");
+    return;
+  }
+
+  isPlaying = true;
+  playButton.disabled = true;
+
+  plateElement.textContent = makePlate();
+  resultElement.textContent = "Номер создан!";
+  statusElement.textContent = "Генерация завершена";
+
+  try {
+    await loadHistory();
+  } catch (error) {
+    console.error(error);
+  }
+
+  isPlaying = false;
+  playButton.disabled = false;
+}
+
+// История
+async function loadHistory() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabase
+    .from("upgrades")
+    .select("*")
+    .eq("player_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  historyElement.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    historyElement.textContent = "История пока пустая";
+    return;
+  }
+
+  data.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    row.textContent ="Ставка: " + item.bet +
+      " | Множитель: x" + item.multiplier;
+
+    historyElement.appendChild(row);
+  });
+}
+
+// Заявка на пополнение виртуальных очков
+function openDeposit() {
+  document.getElementById("balanceActions").innerHTML = `
+    <div class="panel">
+      <h3>Пополнение виртуальных очков</h3>
+
+      <p>Получатель: Lega_Top1234</p>
+
+      <input
+        id="requestAmount"
+        type="number"
+        min="1"
+        placeholder="Количество очков"
+      >
+
+      <input
+        id="requestNickname"
+        placeholder="Игровой ник"
+      >
+
+      <button onclick="submitRequest('deposit')">
+        Отправить заявку
+      </button>
+    </div>
+  `;
+}
+
+// Заявка на перевод виртуальных очков
+function openWithdraw() {
+  document.getElementById("balanceActions").innerHTML = `
+    <div class="panel">
+      <h3>Запрос на перевод виртуальных очков</h3>
+
+      <input
+        id="requestAmount"
+        type="number"
+        min="1"
+        placeholder="Количество очков"
+      >
+
+      <input
+        id="requestNickname"
+        placeholder="Игровой ник"
+      >
+
+      <button onclick="submitRequest('withdraw')">
+        Отправить заявку
+      </button>
+    </div>
+  `;
+}
+
+// Создание заявки
+async function submitRequest(type) {
+  if (!currentUser) {
+    alert("Сервер не подключен");
+    return;
+  }
+
+  const amount = Number(
+    document.getElementById("requestAmount").value
+  );
+
+  const nickname = document
+    .getElementById("requestNickname")
+    .value.trim();
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    alert("Введи корректную сумму");
+    return;
+  }
+
+  if (!nickname) {
+    alert("Введи игровой ник");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("balance_requests")
+    .insert({
+      player_id: currentUser.id,
+      player_nickname: nickname,
+      request_type: type,
+      amount: amount,
+      recipient: "Lega_Top1234",
+      status: "pending"
+    });
+
+  if (error) {
+    alert("Ошибка: " + error.message);
+    return;
+  }
+
+  alert("Заявка сохранена");
+
+  document.getElementById("balanceActions").innerHTML = "";
+
+  await loadMyRequests();
+}
+
+// Мои заявки
+async function loadMyRequests() {
+  if (!currentUser) return;
+
+  const container = document.getElementById("myRequests");
+
+  const { data, error } = await supabase
+    .from("balance_requests")
+    .select("*")
+    .eq("player_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Ошибка загрузки заявок";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "Заявок пока нет";
+    return;
+  }
+
+  data.forEach(request => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    row.textContent =
+      (request.request_type === "deposit"
+        ? "Пополнение"
+        : "Перевод") +
+      " | " + request.amount +
+      " очков | " + request.status;
+
+    container.appendChild(row);
+  });
+}
+
+// Админ-панель — демонстрационный вход.
+// Для настоящей защиты пароль нужно проверять на сервере.
+function loginAdmin() {
+  const password =
+    document.getElementById("adminPassword").value;
+
+  if (password === "Klas3b304") {
+    isAdmin = true;
+
+    document.getElementById("adminPanel").style.display = "block";
+
+    loadAdminRequests();
+  } else {
+    alert("Неверный пароль");
+  }
+}
+
+// Просмотр заявок администратором
+async function loadAdminRequests() {
+  if (!isAdmin) return;
+
+  const container = document.getElementById("adminRequests");
+
+  const { data, error } = await supabase
+    .from("balance_requests")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.textContent =
+      "Ошибка доступа. Настрой RLS для администратора.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "Ожидающих заявок нет";
+    return;
+  }
+
+  data.forEach(request => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    row.textContent =
+      request.player_nickname +
+      " | " + request.request_type +
+      " | " + request.amount + " очков";
+
+    container.appendChild(row);
+  });
+}
+
+// Запуск
+connectServer();
+</script>
+
+</body>
+</html>
