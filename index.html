@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#0d0f15">
+
+<title>LEGA UPGRADE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="config.js"></script>
+
+<style>
+
+:root {
+  --bg: #0d0f15;
+  --card: #181b24;
+  --card2: #20232e;
+  --border: #303441;
+  --gold: #f8b940;
+  --text: #f3f4f8;
+  --muted: #969eb3;
+  --green: #43dc99;
+  --red: #ff607e;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  transition: .2s;
+  color: inherit;
+  border: none;
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app {
+  max-width: 620px;
+  margin: auto;
+  padding: 15px 14px 45px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg,#ffda73,#f5a927);
+  color: #251a03;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  font-weight: 900;
+  transform: rotate(-5deg);
+  box-shadow: 0 0 25px #f8b94020;
+}
+
+.brand strong {
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.brand small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 4px;
+  margin-top: 3px;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.coin {
+  color: var(--gold);
+}
+
+.plus {
+  width: 39px;
+  height: 39px;
+  background: var(--gold);
+  color: #211600;
+  border-radius: 13px;
+  font-size: 27px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  background: none;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  padding: 13px 3px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.tabs button.active {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+h1 {
+  font-size: 25px;
+  margin: 0 0 9px;
+  letter-spacing: -.6px;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 0 0 15px;
+}
+
+p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.subtitle {
+  margin: 0 0 20px;
+}
+
+.badge {
+  display: inline-block;
+  color: var(--gold);
+  background: #f8b9400f;
+  border: 1px solid #f8b94050;
+  font-size: 10px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  vertical-align: middle;
+  letter-spacing: 1px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.game-card {
+  background:
+    radial-gradient(#ffffff08 1px, transparent 1px),
+    var(--card);
+  background-size: 22px 22px;
+}
+
+.wheel-wrap {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  margin: 7px auto 25px;
+}
+
+.ticks {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #f4b73f 0deg 0.55deg,
+    transparent 0.55deg 4deg
+  );
+
+  mask: radial-gradient(
+    transparent 65%,
+    black 65.5%
+  );
+
+  -webkit-mask: radial-gradient(
+    transparent 65%,
+    black 65.5%
+  );
+}
+
+.wheel {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    var(--gold) 0% 47.5%,
+    #343846 47.5% 100%
+  );
+
+  box-shadow: 0 0 30px #f8b9400a;
+}
+
+.wheel-inner {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: #13151d;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  border: 5px solid #191c25;
+  box-shadow: inset 0 0 0 1px #303441;
+}
+
+.chance-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.chance-value {
+  font-size: clamp(34px, 11vw, 54px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  margin: 10px 0;
+}
+
+.chance-bottom {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pointer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.pointer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+
+  width: 0;
+  height: 0;
+
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-top: 36px solid #ffce60;
+
+  filter: drop-shadow(0 0 6px #f8b94080);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.amount-card {
+  min-width: 0;
+  border: 1px solid #f8b94050;
+  background:
+    linear-gradient(135deg,#f8b94010,#1c1f29);
+  border-radius: 17px;
+  padding: 16px 10px;
+  text-align: center;
+}
+
+.amount-card:first-child {
+  border-color: #ff607e45;
+  background: linear-gradient(135deg,#ff607e0b,#1c1f29);
+}
+
+.amount-card small {
+  color: var(--muted);
+}
+
+.amount-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(16px,5vw,24px);
+  overflow-wrap: anywhere;
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.green {
+  color: var(--green);
+}
+
+.red {
+  color: var(--red);
+}
+
+.line {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+.label {
+  display: block;
+  color: #b7bdd0;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 11px;
+}
+
+input:not([type="range"]):not([type="checkbox"]),
+select {
+  width: 100%;
+  background: #10121a;
+  border: 1px solid #343846;
+  border-radius: 13px;
+  color: white;
+  padding: 15px;
+  font-size: 16px;
+  outline: none;
+  margin-bottom: 12px;
+}
+
+input:focus {
+  border-color: var(--gold) !important;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  margin: 8px 0 20px;
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.secondary,
+.quick button,
+.mults button {
+  background: #232630;
+  color: #b8bfd2;
+  padding: 13px 5px;
+  border-radius: 12px;
+  font-weight: 700;
+  border: 1px solid #333744;
+}
+
+.secondary {
+  padding: 13px;
+}
+
+.mults {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 9px;
+}
+
+.mults button {
+  font-size: 17px;
+}
+
+.mults button.active {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: #f8b94015;
+  box-shadow: 0 0 15px #f8b9400b;
+}
+
+.primary {
+  background: linear-gradient(115deg,#ffda71,#f5ab35);
+  color: #231900;
+  width: 100%;
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 8px 30px #f8b94015;
+}
+
+.fast {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 15px;
+  color: var(--muted);
+}
+
+.fast input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--gold);
+}
+
+.result {
+  padding: 14px;
+  text-align: center;
+  font-weight: 800;
+  border-radius: 13px;
+  margin: 15px 0;
+  background: #ffffff05;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+  border: none;
+}
+
+.row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.center {
+  text-align: center;
+}
+
+.auth {
+  max-width: 440px;
+  margin: 10vh auto;
+  padding: 20px;
+}
+
+.auth .logo {
+  margin: 0 auto 20px;
+  width: 65px;
+  height: 65px;
+  font-size: 42px;
+}
+
+.auth .secondary {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.notice {
+  border: 1px solid #f8b94035;
+  background: #f8b9400b;
+  border-radius: 13px;
+  padding: 13px;
+  color: var(--gold);
+  font-size: 13px;
+  margin: 14px 0;
+  line-height: 1.5;
+}
+
+.approve {
+  background: #43dc991c;
+  color: var(--green);
+  border: 1px solid #43dc9940;
+  border-radius: 12px;
+  padding: 13px;
+  font-weight: 700;
+}
+
+.reject {
+  background: #ff607e17;
+  color: var(--red);
+  border: 1px solid #ff607e40;
+  border-radius: 12px;
+  padding: 13px;
+  font-weight: 700;
+}
+
+.toast {
+  position: fixed;
+  z-index: 999;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #272b37;
+  padding: 16px;
+  border-radius: 15px;
+  width: min(90%,430px);
+  text-align: center;
+  border: 1px solid #424858;
+  box-shadow: 0 15px 50px #0008;
+}
+
+.footer {
+  color: #767e93;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+  margin-top: 25px;
+}
+
+.email {
+  overflow-wrap: anywhere;
+}
+
+@media(max-width: 380px) {
+  .brand strong {
+    font-size: 16px;
+  }
+
+  .brand small {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .balance {
+    font-size: 15px;
+  }
+
+  .card {
+    padding: 13px;
+  }
+
+  .logo {
+    width: 39px;
+    height: 39px;
+  }
+
+  .tabs {
+    gap: 13px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- АВТОРИЗАЦИЯ -->
+
+<div class="auth" id="authScreen">
+
+  <div class="card center">
+
+    <div class="logo">⇈</div>
+
+    <h1>LEGA <span class="gold">UPGRADE</span></h1>
+
+    <p>Войди в свой игровой аккаунт</p>
+
+    <div class="notice">
+      🎁 Стартовый бонус — 1 000 игровых ₽
+    </div>
+
+    <input
+      type="email"
+      id="email"
+      placeholder="Электронная почта"
+      autocomplete="email">
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Пароль"
+      autocomplete="current-password">
+
+    <button class="primary" onclick="login()">
+      Войти
+    </button>
+
+    <button class="secondary" onclick="register()">
+      Создать аккаунт
+    </button>
+
+    <p>
+      Только виртуальная валюта.
+      Без реальных денежных операций.
+    </p>
+
+  </div>
+
+</div>
+
+<!-- ПРИЛОЖЕНИЕ -->
+
+<main class="app" id="app" hidden>
+
+  <header class="header">
+
+    <div class="brand">
+      <div class="logo">⇈</div>
+
+      <div>
+        <strong>LEGA</strong>
+        <small>UPGRADER</small>
+      </div>
+    </div>
+
+    <div class="balance">
+
+      <span id="balance">0.00</span>
+
+      <span class="coin">₽</span>
+
+      <button class="plus" onclick="openPage('wallet')">
+        +
+      </button>
+
+    </div>
+
+  </header>
+
+  <nav class="tabs">
+
+    <button
+      class="active"
+      data-page="game"
+      onclick="openPage('game')">
+      ⇈ Апгрейд
+    </button>
+
+    <button data-page="wallet" onclick="openPage('wallet')">
+      Кошелёк
+    </button>
+
+    <button data-page="history" onclick="openPage('history')">
+      История
+    </button>
+
+    <button data-page="profile" onclick="openPage('profile')">
+      Профиль
+    </button>
+
+    <button
+      data-page="admin"
+      id="adminTab"
+      onclick="openPage('admin')"
+      hidden>
+      👑 Админ
+    </button>
+
+  </nav>
+
+  <!-- ИГРА -->
+
+  <section id="game" class="page">
+
+    <h1>
+      Апгрейд ₽
+      <span class="badge">ДЕМО</span>
+    </h1>
+
+    <p class="subtitle">
+      Выбери ставку, множитель и испытай удачу
+    </p>
+
+    <div class="card game-card">
+
+      <div class="wheel-wrap">
+
+        <div class="ticks"></div>
+
+        <div class="wheel" id="wheel">
+
+          <div class="wheel-inner">
+
+            <div class="chance-label">
+              ШАНС УСПЕХА
+            </div>
+
+            <div class="chance-value" id="chance">
+              47.50%
+            </div>
+
+            <div class="chance-bottom" id="wheelMultiplier">
+              Множитель ×2
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="pointer" id="pointer"></div>
+
+      </div>
+
+      <div class="grid2">
+
+        <div class="amount-card">
+          <small>Ваша ставка</small>
+          <strong id="betPreview">100 ₽</strong>
+        </div>
+
+        <div class="amount-card">
+          <small>Возможный выигрыш</small>
+          <strong class="gold" id="payoutPreview">
+            200 ₽
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="result" id="result" hidden></div>
+
+      <div class="line"></div>
+
+      <label class="label">
+        Сумма ставки
+      </label>
+
+      <input
+        type="number"
+        id="bet"
+        min="1"
+        step="1"
+        max="1000000"
+        value="100"
+        oninput="updateGame()">
+
+      <input
+        id="betRange"
+        type="range"
+        min="1"
+        max="1000"
+        value="100"
+        oninput="changeRange()">
+
+      <div class="quick">
+
+        <button onclick="setPercent(25)">25%</button>
+
+        <button onclick="setPercent(50)">50%</button>
+
+        <button onclick="setPercent(75)">75%</button>
+
+        <button onclick="setPercent(100)">Макс.</button>
+
+      </div>
+
+      <div class="line"></div>
+
+      <label class="label">
+        Множитель цели
+      </label>
+
+      <div class="mults" id="mults">
+
+        <button onclick="setMultiplier(1.2)" data-m="1.2">
+          ×1.2
+        </button>
+
+        <button onclick="setMultiplier(1.5)" data-m="1.5">
+          ×1.5
+        </button>
+
+        <button class="active" onclick="setMultiplier(2)" data-m="2">
+          ×2
+        </button>
+
+        <button onclick="setMultiplier(3)" data-m="3">
+          ×3
+        </button>
+
+        <button onclick="setMultiplier(5)" data-m="5">
+          ×5
+        </button>
+
+        <button onclick="setMultiplier(10)" data-m="10">
+          ×10
+        </button>
+
+      </div>
+
+      <div class="line"></div>
+
+      <button class="primary" id="playBtn" onclick="play()">
+        ⇈ Апгрейд
+      </button>
+
+      <label class="fast">
+
+        ⚡ Быстрый режим
+
+        <input type="checkbox" id="fastMode">
+
+      </label>
+
+    </div>
+
+    <div class="card">
+
+      <h2>📜 Последние игры</h2>
+
+      <div id="recentGames"></div>
+
+    </div>
+
+  </section>
+
+  <!-- КОШЕЛЁК -->
+
+  <section id="wallet" class="page" hidden>
+
+    <h1>Мой кошелёк</h1>
+
+    <div class="card center">
+
+      <p>Доступный игровой баланс</p>
+
+      <h1 class="gold" id="walletBalance">
+        0.00 ₽
+      </h1>
+
+      <p>Виртуальная игровая валюта</p>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Создание заявки</h2>
+
+      <label class="label">Тип операции</label>
+
+      <select id="requestType">
+
+        <option value="deposit">
+          ➕ Пополнение
+        </option>
+
+        <option value="withdraw">
+          ➖ Вывод
+        </option>
+
+      </select>
+
+      <label class="label">Количество игровых ₽</label>
+
+      <input
+        type="number"
+        id="requestAmount"
+        placeholder="Введите сумму"
+        min="1"
+        max="1000000"
+        step="1">
+
+      <div class="quick">
+
+        <button onclick="setAmount(100)">100</button>
+
+        <button onclick="setAmount(500)">500</button>
+
+        <button onclick="setAmount(1000)">1 000</button>
+
+        <button onclick="setAmount(5000)">5 000</button>
+
+      </div>
+
+      <div class="notice">
+
+        Получатель заявки:
+        <b>Lega_Top1234</b>
+
+        <br><br>
+
+        Заявки проверяются вручную.
+        При выводе игровые ₽ резервируются.
+        При отклонении они возвращаются на баланс.
+
+        <br><br>
+
+        Реальные переводы и обмен на Robux отсутствуют.
+
+      </div>
+
+      <button
+        class="primary"
+        id="requestBtn"
+        onclick="sendRequest()">
+
+        Отправить заявку
+
+      </button>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Мои заявки</h2>
+
+      <button class="secondary" onclick="refreshWallet()">
+        ↻ Обновить
+      </button>
+
+      <div id="myRequests"></div>
+
+    </div>
+
+  </section>
+
+  <!-- ИСТОРИЯ -->
+
+  <section id="history" class="page" hidden>
+
+    <h1>История игр</h1>
+
+    <p>Последние 100 игровых раундов</p>
+
+    <div class="card" id="historyList"></div>
+
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+
+  <section id="profile" class="page" hidden>
+
+    <h1>Мой профиль</h1>
+
+    <div class="card">
+
+      <p>Электронная почта</p>
+
+      <strong class="email" id="userEmail"></strong>
+
+      <div class="line"></div>
+
+      <p>Ваш ID</p>
+
+      <small class="email" id="userId"></small>
+
+      <div class="line"></div>
+
+      <p>Роль</p>
+
+      <strong class="gold" id="userRole"></strong>
+
+      <div class="line"></div>
+
+      <p>Стартовый бонус</p>
+
+      <strong class="green">1 000 ₽</strong>
+
+      <div class="line"></div>
+
+      <button class="secondary" onclick="logout()">
+        Выйти из аккаунта
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- АДМИНИСТРАТОР -->
+
+  <section id="admin" class="page" hidden>
+
+    <h1>👑 Админ-панель</h1>
+
+    <div class="card">
+
+      <h2>Заявки на проверку</h2>
+
+      <button class="secondary" onclick="loadAdmin()">
+        ↻ Обновить
+      </button>
+
+      <p id="adminCount"></p>
+
+    </div>
+
+    <div id="adminRequests"></div>
+
+  </section>
+
+  <div class="footer">
+
+    LEGA UPGRADE
+
+    <br>
+
+    Игровые ₽ не имеют денежной стоимости.
+
+    <br>
+
+    Без реальных выплат и обмена на Robux.
+
+  </div>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let balance = 0;
+let multiplier = 2;
+let isAdmin = false;
+let spinning = false;
+let rotation = 0;
+let toastTimer;
+
+function money(value) {
+
+  return Number(value).toLocaleString("ru-RU", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+}
+
+function dateText(value) {
+
+  return new Date(value).toLocaleString("ru-RU");
+
+}
+
+function notify(message) {
+
+  $("toast").textContent = message;
+
+  $("toast").hidden = false;
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+
+    $("toast").hidden = true;
+
+  }, 3500);
+
+}
+
+function checkError(response) {
+
+  if (response.error) {
+    throw response.error;
+  }
+
+  return response.data;
+
+}
+
+function escapeHTML(value) {
+
+  const node = document.createElement("div");
+
+  node.textContent = String(value ?? "");
+
+  return node.innerHTML;
+
+}
+
+// ============================
+// АВТОРИЗАЦИЯ
+// ============================
+
+async function register() {
+
+  try {
+
+    const email = $("email").value.trim();
+
+    const password = $("password").value;
+
+    if (!email || password.length < 6) {
+      return notify("Укажи почту и пароль минимум из 6 символов");
+    }
+
+    const data = checkError(
+      await db.auth.signUp({ email, password })
+    );
+
+    if (data.session) {
+
+      await startApp(data.session.user);
+
+      notify("Аккаунт создан! Начислен бонус 1 000 ₽");
+
+    } else {
+
+      notify("Проверь почту для подтверждения регистрации");
+
+    }
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+async function login() {
+
+  try {
+
+    const data = checkError(
+      await db.auth.signInWithPassword({
+
+        email: $("email").value.trim(),
+
+        password: $("password").value
+
+      })
+    );
+
+    await startApp(data.user);
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+async function logout() {
+
+  if (spinning) return;
+
+  try {
+
+    checkError(await db.auth.signOut());
+
+    location.reload();
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+async function startApp(user) {
+
+  currentUser = user;
+
+  await loadProfile();
+
+  $("authScreen").hidden = true;
+
+  $("app").hidden = false;
+
+  updateGame();
+
+  await loadHistory();
+
+}
+
+// ============================
+// ПРОФИЛЬ И БАЛАНС
+// ============================
+
+function drawBalance() {
+
+  $("balance").textContent = money(balance);
+
+  $("walletBalance").textContent = money(balance) + " ₽";
+
+  $("betRange").max = Math.max(
+    1,
+    Math.min(1000000, Math.floor(balance))
+  );
+
+}
+
+async function loadProfile() {
+
+  const data = checkError(
+
+    await db
+      .from("profiles")
+      .select("balance, is_admin")
+      .eq("id", currentUser.id)
+      .single()
+
+  );
+
+  balance = Number(data.balance);
+
+  isAdmin = data.is_admin;
+
+  $("adminTab").hidden = !isAdmin;
+
+  $("userEmail").textContent = currentUser.email;
+
+  $("userId").textContent = currentUser.id;
+
+  $("userRole").textContent = isAdmin
+    ? "👑 Администратор"
+    : "Игрок";
+
+  drawBalance();
+
+}
+
+// ============================
+// НАВИГАЦИЯ
+// ============================
+
+async function openPage(name) {
+
+  if (spinning) return;
+
+  if (name === "admin" && !isAdmin) {
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(page => {
+
+    page.hidden = page.id !== name;
+
+  });
+
+  document.querySelectorAll(".tabs button").forEach(button => {
+
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
+
+  });
+
+  window.scrollTo(0, 0);
+
+  try {
+
+    await loadProfile();
+
+    if (name === "wallet") await loadRequests();
+
+    if (name === "history") await loadHistory();
+
+    if (name === "game") await loadHistory();
+
+    if (name === "admin") await loadAdmin();
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+// ============================
+// НАСТРОЙКИ ИГРЫ
+// ============================
+
+function setMultiplier(value) {
+
+  if (spinning) return;
+
+  multiplier = value;
+
+  document.querySelectorAll("#mults button").forEach(button => {
+
+    button.classList.toggle(
+      "active",
+      Number(button.dataset.m) === value
+    );
+
+  });
+
+  $("result").hidden = true;
+
+  updateGame();
+
+}
+
+function setPercent(percent) {
+
+  if (spinning) return;
+
+  if (balance < 1) {
+    return notify("Недостаточно игровых ₽");
+  }
+
+  $("bet").value = Math.min(
+    1000000,
+    Math.max(1, Math.floor(balance * percent / 100))
+  );
+
+  updateGame();
+
+}
+
+function changeRange() {
+
+  if (spinning) return;
+
+  $("bet").value = $("betRange").value;
+
+  updateGame();
+
+}
+
+function updateGame() {
+
+  if (spinning) return;
+
+  const bet = Math.max(0, Number($("bet").value) || 0);
+
+  const chance = 95 / multiplier;
+
+  $("chance").textContent = chance.toFixed(2) + "%";
+
+  $("wheelMultiplier").textContent =
+    "Множитель ×" + multiplier;
+
+  $("betPreview").textContent = money(bet) + " ₽";
+
+  $("payoutPreview").textContent =
+    money(bet * multiplier) + " ₽";
+
+  $("betRange").value = bet;
+
+  $("wheel").style.background = `
+    conic-gradient(
+      #f8b940 0% ${chance}%,
+      #343846 ${chance}% 100%
+    )
+  `;
+
+}
+
+// ============================
+// ИГРА И АНИМАЦИЯ
+// ============================
+
+async function play() {
+
+  if (spinning) return;
+
+  const bet = Number($("bet").value);
+
+  if (!Number.isInteger(bet) || bet < 1 || bet > 1000000) {
+    return notify("Введи целую ставку от 1 до 1 000 000 ₽");
+  }
+
+  if (bet > balance) {
+    return notify("Недостаточно игровых ₽");
+  }
+
+  spinning = true;
+
+  $("playBtn").disabled = true;
+  $("bet").disabled = true;
+  $("betRange").disabled = true;
+
+  $("playBtn").textContent = "Вращение...";
+
+  $("result").hidden = true;
+
+  try {
+
+    const data = checkError(
+
+      await db.rpc("play_game", {
+
+        p_bet: bet,
+
+        p_multiplier: multiplier
+
+      })
+
+    );
+
+    const fast = $("fastMode").checked;
+
+    const duration = fast ? 650 : 4200;
+
+    const targetAngle = Number(data.roll) * 3.6;
+
+    const previousAngle = rotation % 360;
+
+    rotation +=
+      (fast ? 2 : 6) * 360
+      + ((targetAngle - previousAngle + 360) % 360);
+
+    $("pointer").style.transition =
+      `transform ${duration}ms cubic-bezier(.12,.67,.12,1)`;
+
+    $("pointer").style.transform =
+      `rotate(${rotation}deg)`;
+
+    await new Promise(resolve => {
+
+      setTimeout(resolve, duration + 50);
+
+    });
+
+    balance = Number(data.balance);
+
+    drawBalance();
+
+    $("result").hidden = false;
+
+    if (data.won) {
+
+      $("result").className = "result green";
+
+      $("result").textContent =
+        "🎉 Победа! Прибыль +" +
+        money(Number(data.payout) - bet) +
+        " ₽";
+
+    } else {
+
+      $("result").className = "result red";
+
+      $("result").textContent =
+        "Неудача! −" + money(bet) + " ₽";
+
+    }
+
+    await loadHistory();
+
+  } catch (error) {
+
+    notify(error.message + ". Проверь баланс и историю.");
+
+    try {
+
+      await loadProfile();
+
+      await loadHistory();
+
+    } catch (_) {}
+
+  } finally {
+
+    spinning = false;
+
+    $("playBtn").disabled = false;
+
+    $("bet").disabled = false;
+
+    $("betRange").disabled = false;
+
+    $("playBtn").textContent = "⇈ Апгрейд";
+
+  }
+
+}
+
+// ============================
+// ИСТОРИЯ ИГР
+// ============================
+
+async function loadHistory() {
+
+  const games = checkError(
+
+    await db
+      .from("games")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(100)
+
+  );
+
+  if (!games.length) {
+
+    $("historyList").innerHTML =
+      "<p>История пока пустая</p>";
+
+    $("recentGames").innerHTML =
+      "<p>Сыграй первый раунд</p>";
+
+    return;
+
+  }
+
+  const rows = games.map(game => {
+
+    const profit =
+      Number(game.payout) - Number(game.bet);
+
+    const color = game.won ? "green" : "red";
+
+    return `
+      <div class="row">
+
+        <div>
+
+          <strong>
+            ${money(game.bet)} ₽
+            ×${Number(game.multiplier)}
+          </strong>
+
+          <small>
+            ${dateText(game.created_at)}
+          </small>
+
+          <small>
+            Шанс ${Number(game.chance).toFixed(2)}%
+          </small>
+
+        </div>
+
+        <div class="${color}">
+
+          <strong>
+            ${profit > 0 ? "+" : ""}
+            ${money(profit)} ₽
+          </strong>
+
+          <small>
+            ${game.won ? "Победа" : "Проигрыш"}
+          </small>
+
+        </div>
+
+      </div>
+    `;
+
+  });
+
+  $("historyList").innerHTML = rows.join("");
+
+  $("recentGames").innerHTML =
+    rows.slice(0, 5).join("");
+
+}
+
+// ============================
+// ПОПОЛНЕНИЕ И ВЫВОД
+// ============================
+
+function setAmount(value) {
+
+  $("requestAmount").value = value;
+
+}
+
+async function sendRequest() {
+
+  const amount = Number($("requestAmount").value);
+
+  const type = $("requestType").value;
+
+  if (!Number.isInteger(amount) ||
+      amount < 1 ||
+      amount > 1000000) {
+
+    return notify("Введи корректную целую сумму");
+
+  }
+
+  if (type === "withdraw" && amount > balance) {
+
+    return notify("Недостаточно игровых ₽");
+
+  }
+
+  $("requestBtn").disabled = true;
+
+  try {
+
+    checkError(
+
+      await db.rpc("create_request", {
+
+        p_type: type,
+
+        p_amount: amount
+
+      })
+
+    );
+
+    $("requestAmount").value = "";
+
+    notify("Заявка отправлена Lega_Top1234");
+
+    await refreshWallet();
+
+  } catch (error) {
+
+    notify(error.message + ". Перед повтором проверь список заявок.");
+
+  } finally {
+
+    $("requestBtn").disabled = false;
+
+  }
+
+}
+
+async function refreshWallet() {
+
+  try {
+
+    await loadProfile();
+
+    await loadRequests();
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+async function loadRequests() {
+
+  const requests = checkError(
+
+    await db
+      .from("requests")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(100)
+
+  );
+
+  const statuses = {
+
+    pending: ["На проверке", "gold"],
+
+    approved: ["Одобрено", "green"],
+
+    rejected: ["Отклонено", "red"]
+
+  };
+
+  if (!requests.length) {
+
+    $("myRequests").innerHTML =
+      "<p>Заявок пока нет</p>";
+
+    return;
+
+  }
+
+  $("myRequests").innerHTML = requests.map(request => {
+
+    const status = statuses[request.status];
+
+    return `
+      <div class="row">
+
+        <div>
+
+          <strong>
+            ${request.type === "deposit"
+              ? "Пополнение"
+              : "Вывод"}
+          </strong>
+
+          <small>
+            ${dateText(request.created_at)}
+          </small>
+
+        </div>
+
+        <div>
+
+          <strong>
+            ${money(request.amount)} ₽
+          </strong>
+
+          <small class="${status[1]}">
+            ${status[0]}
+          </small>
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+
+}
+
+// ============================
+// АДМИН-ПАНЕЛЬ
+// ============================
+
+async function loadAdmin() {
+
+  if (!isAdmin) return;
+
+  try {
+
+    const requests = checkError(
+
+      await db
+        .from("requests")
+        .select("*, profiles(email)")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true })
+        .limit(100)
+
+    );
+
+    $("adminCount").textContent =
+      "Ожидают проверки: " + requests.length +
+      " (показано до 100)";
+
+    if (!requests.length) {
+
+      $("adminRequests").innerHTML =
+        '<div class="card">Новых заявок нет</div>';
+
+      return;
+
+    }
+
+    $("adminRequests").innerHTML =
+      requests.map(request => `
+
+        <div class="card">
+
+          <h2 class="gold">
+
+            ${request.type === "deposit"
+              ? "➕ Пополнение"
+              : "➖ Вывод"}
+
+          </h2>
+
+          <strong>
+
+            ${money(request.amount)} ₽
+
+          </strong>
+
+          <p class="email">
+
+            Игрок:
+            ${escapeHTML(request.profiles?.email)}
+
+          </p>
+
+          <p class="email">
+            ID игрока:
+            ${escapeHTML(request.user_id)}
+          </p>
+
+          <p>
+
+            Получатель:
+            ${escapeHTML(request.recipient)}
+
+          </p>
+
+          <p>
+
+            ${dateText(request.created_at)}
+
+          </p>
+
+          <div class="grid2">
+
+            <button
+              class="approve"
+              onclick="processRequest('${request.id}', true)">
+
+              ✓ Одобрить
+
+            </button>
+
+            <button
+              class="reject"
+              onclick="processRequest('${request.id}', false)">
+
+              ✕ Отклонить
+
+            </button>
+
+          </div>
+
+        </div>
+
+      `).join("");
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+async function processRequest(id, approve) {
+
+  if (!isAdmin) return;
+
+  const message = approve
+    ? "Одобрить заявку?"
+    : "Отклонить заявку?";
+
+  if (!confirm(message)) return;
+
+  try {
+
+    checkError(
+
+      await db.rpc("process_request", {
+
+        p_id: id,
+
+        p_approve: approve
+
+      })
+
+    );
+
+    notify(
+      approve
+        ? "Заявка одобрена"
+        : "Заявка отклонена"
+    );
+
+    await loadAdmin();
+
+    await loadProfile();
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+// ============================
+// АВТОМАТИЧЕСКИЙ ВХОД
+// ============================
+
+async function init() {
+
+  try {
+
+    const data = checkError(
+
+      await db.auth.getSession()
+
+    );
+
+    if (data.session) {
+
+      await startApp(data.session.user);
+
+    }
+
+  } catch (error) {
+
+    notify(error.message);
+
+  }
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
