@@ -9,11 +9,45 @@ content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f15">
 
 <title>LEGA UPGRADE</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="config.js"></script>
+<script>
 
+const SUPABASE_URL = "https://pfdrauvsxhilnvuwqkae.supabase.co/rest/v1/";
+
+const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
+
+window.db = null;
+
+try {
+
+  if (!window.supabase) {
+    throw new Error("Библиотека Supabase не загрузилась");
+  }
+
+  if (
+    SUPABASE_URL.includes("ТВОЙ") ||
+    SUPABASE_KEY.includes("ТВОЙ")
+  ) {
+    throw new Error("Необходимо указать данные проекта Supabase");
+  }
+
+  window.db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("✅ Клиент Supabase создан");
+
+} catch (error) {
+
+  console.error("Ошибка Supabase:", error);
+
+  alert("❌ Ошибка подключения: " + error.message);
+
+}
+
+</script>
 <style>
 
 :root {
@@ -1148,9 +1182,52 @@ async function register() {
 
 async function login() {
 
+  // Проверка подключения Supabase
+  if (!window.db) {
+    alert("❌ Нет подключения к Supabase");
+    return;
+  }
+
   try {
 
-    const data = checkError(
+    const email = document.getElementById("email").value.trim();
+
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      alert("Введите почту и пароль");
+      return;
+    }
+
+    const { data, error } = await window.db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+
+      if (error.message.includes("Invalid login credentials")) {
+        alert("❌ Неверная почта или пароль");
+      } else if (error.message.includes("Email not confirmed")) {
+        alert("❌ Подтвердите электронную почту");
+      } else {
+        alert("Ошибка входа: " + error.message);
+      }
+
+      return;
+    }
+
+    await startApp(data.user);
+
+    notify("✅ Успешный вход!");
+
+  } catch (error) {
+
+    alert("Ошибка: " + error.message);
+
+  }
+
+}
       await db.auth.signInWithPassword({
 
         email: $("email").value.trim(),
@@ -1890,7 +1967,14 @@ async function processRequest(id, approve) {
 // АВТОМАТИЧЕСКИЙ ВХОД
 // ============================
 
-async function init() {
+async function register() {
+  if (!window.db) {
+
+  alert("❌ Нет подключения к Supabase");
+
+  return;
+
+}
 
   try {
 
@@ -1913,8 +1997,18 @@ async function init() {
   }
 
 }
+  
+if (window.db) {
 
-init();
+  init();
+
+} else {
+
+  alert(
+    "Supabase не подключён. Проверь Project URL и публичный ключ."
+  );
+
+}
 
 </script>
 
