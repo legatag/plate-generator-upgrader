@@ -8,6 +8,50 @@
 <style>
 *{box-sizing:border-box}
 body{
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+ const SUPABASE_URL = "https://pfdrauvsxhilnvuwqkae.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
+
+const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// 
+  let currentUser = null;
+
+async function connectServer() {
+const { data, error } = await supabase.auth.signInAnonymously();
+
+if (error) {
+    console.error("Ошибка подключения:", error.message);
+    alert("Не удалось подключиться к серверу");
+    return;
+}
+
+currentUser = data.user;
+await loadBalance();
+}
+
+async function loadBalance() {
+const { data, error } = await supabase
+.from("players")
+.select("balance")
+.eq("id", currentUser.id)
+.single();
+
+if (error) {
+    console.error("Ошибка баланса:", error.message);
+    return;
+}
+
+balance = Number(data.balance);
+render();
+}
+
+connectServer();
   margin:0;
   background:#080808;
   color:#f5f5f5;
