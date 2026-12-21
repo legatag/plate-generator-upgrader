@@ -1205,10 +1205,15 @@ input[type="range"] {
   // ЗАМЕНИ ТОЛЬКО ЭТИ ДВЕ СТРОКИ
   // =========================================
 
-  const SUPABASE_URL = "https://pfdrauvsxhilnvuwqkae.supabase.co";
+  // ==========================================
+// НАСТРОЙКИ SUPABASE
+// ==========================================
 
-  const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
+const PROJECT_ID = "pfdrauvsxhilnvuwqkae";
 
+const SUPABASE_URL = `https://${PROJECT_ID.trim()}.supabase.co`;
+
+const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
   // =========================================
 
   const $ = id => document.getElementById(id);
@@ -1423,100 +1428,108 @@ input[type="range"] {
 
   }
 
-  async function initialize() {
+ async function initialize() {
 
-    if (initializing) return;
+  if (initializing) return;
 
-    initializing = true;
+  initializing = true;
 
-    $("retryBtn").hidden = true;
+  $("retryBtn").hidden = true;
 
-    setAuthBusy(true);
+  setAuthBusy(true);
 
-    authMessage("Подключение к Supabase…", "gold");
+  authMessage("⏳ Подключение к Supabase...", "gold");
 
-    try {
+  try {
 
-      if (
-        SUPABASE_URL.includes("YOUR_PROJECT") ||
-        SUPABASE_KEY.includes("YOUR_PUBLISHABLE_KEY")
-      ) {
+    const cleanURL = new URL(
+      SUPABASE_URL.trim()
+    ).origin;
 
-        throw new Error(
-          "Не заполнены настройки Supabase. " +
-          "Укажите SUPABASE_URL и SUPABASE_KEY в index.html."
-        );
+    if (
+      !SUPABASE_KEY ||
+      SUPABASE_KEY.includes("ВСТАВЬ")
+    ) {
+      throw new Error("Не указан публичный ключ Supabase");
+    }
 
-      }
+    await loadSupabaseLibrary();
 
-      if (!SUPABASE_URL.startsWith("https://")) {
-
-        throw new Error(
-          "Неверный Project URL. Адрес должен начинаться с https://"
-        );
-
-      }
-
-      if (SUPABASE_KEY.startsWith("sb_secret_")) {
-
-        throw new Error(
-          "Нельзя использовать секретный ключ. " +
-          "Укажите Publishable Key."
-        );
-
-      }
-
-      await loadSupabaseLibrary();
-
-      client = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-        {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-          }
+    client = window.supabase.createClient(
+      cleanURL,
+      SUPABASE_KEY.trim(),
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
         }
-      );
-
-      authMessage(
-        "✅ Клиент Supabase готов. Введите почту и пароль.",
-        "green"
-      );
-
-      const sessionData = check(
-        await client.auth.getSession()
-      );
-
-      if (sessionData.session?.user) {
-
-        authMessage("Восстановление аккаунта…", "gold");
-
-        await startApp(sessionData.session.user);
-
       }
+    );
 
-    } catch (error) {
+    // Проверяем доступность сервиса авторизации
 
-      console.error("Ошибка подключения:", error);
+    const response = await fetch(
+      cleanURL + "/auth/v1/settings",
+      {
+        method: "GET",
+        headers: {
+          apikey: SUPABASE_KEY.trim()
+        }
+      }
+    );
 
-      authMessage(
-        "❌ " + errorText(error),
-        "red"
+    if (!response.ok) {
+
+      const details = await response.text();
+
+      throw new Error(
+        "Ошибка HTTP: " + response.status +
+        "\nАдрес: " + cleanURL +
+        "\nОтвет: " + details
       );
-
-      $("retryBtn").hidden = false;
-
-    } finally {
-
-      initializing = false;
-
-      setAuthBusy(false);
 
     }
 
+    authMessage(
+      "✅ SUPABASE ПОДКЛЮЧЁН\n" +
+      "Версия подключения: 2.0\n" +
+      "Сервер: " + cleanURL,
+      "green"
+    );
+
+    const { data, error } =
+      await client.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+
+      await startApp(data.session.user);
+
+    }
+
+  } catch (error) {
+
+    console.error("Ошибка подключения:", error);
+
+    authMessage(
+      "❌ Ошибка подключения\n" +
+      error.message,
+      "red"
+    );
+
+    $("retryBtn").hidden = false;
+
+  } finally {
+
+    initializing = false;
+
+    setAuthBusy(false);
+
   }
+
+}
 
   // =========================================
   // РЕГИСТРАЦИЯ
