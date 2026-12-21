@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+
 <meta charset="UTF-8">
 
 <meta name="viewport"
@@ -9,6 +10,42 @@ content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f15">
 
 <title>LEGA UPGRADE</title>
+
+<script>
+window.addEventListener("error", function(event) {
+
+  const status = document.getElementById("authStatus");
+
+  if (status && event.message) {
+
+    status.textContent =
+      "Ошибка приложения: " +
+      event.message +
+      " | Строка: " +
+      event.lineno;
+
+    status.className = "status red";
+
+  }
+
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+
+  const status = document.getElementById("authStatus");
+
+  if (status) {
+
+    status.textContent =
+      "Ошибка: " +
+      (event.reason?.message || String(event.reason));
+
+    status.className = "status red";
+
+  }
+
+});
+</script>
 
 <style>
 
@@ -101,6 +138,10 @@ small {
   text-align: center;
 }
 
+.wrap {
+  overflow-wrap: anywhere;
+}
+
 .container {
   padding: 16px;
   max-width: 600px;
@@ -127,11 +168,12 @@ small {
   place-items: center;
   transform: rotate(-5deg);
   box-shadow: 0 0 30px #ffb72e18;
+  flex-shrink: 0;
 }
 
 .auth-container {
-  max-width: 430px;
-  margin: 8vh auto;
+  max-width: 440px;
+  margin: 6vh auto;
   padding: 18px;
 }
 
@@ -157,7 +199,7 @@ small {
   letter-spacing: 5px;
   font-size: 12px;
   font-weight: 800;
-  margin-bottom: 20px;
+  margin: 6px 0 20px;
 }
 
 input:not([type="range"]):not([type="checkbox"]),
@@ -260,7 +302,14 @@ input::placeholder {
   align-items: center;
   gap: 7px;
   font-weight: 900;
-  font-size: 17px;
+  min-width: 0;
+}
+
+#balance {
+  font-size: clamp(11px,3.5vw,17px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .coin {
@@ -284,6 +333,7 @@ input::placeholder {
   height: 39px;
   font-size: 27px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
 .tabs {
@@ -343,7 +393,6 @@ input::placeholder {
   position: absolute;
   inset: 3%;
   border-radius: 50%;
-
   background: repeating-conic-gradient(
     #f8bd4b 0deg .55deg,
     transparent .55deg 4deg
@@ -364,12 +413,10 @@ input::placeholder {
   position: absolute;
   inset: 9%;
   border-radius: 50%;
-
   background: conic-gradient(
     #f9bb43 0% 47.5%,
     #383c49 47.5% 100%
   );
-
   box-shadow: 0 0 30px #f9bb4310;
 }
 
@@ -380,7 +427,6 @@ input::placeholder {
   background: #13151d;
   border: 7px solid #181b24;
   box-shadow: inset 0 0 0 1px #303441;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -459,8 +505,9 @@ input::placeholder {
 .amount-card strong {
   display: block;
   margin-top: 14px;
-  font-size: clamp(15px,4.7vw,23px);
+  font-size: clamp(13px,3.8vw,21px);
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .divider {
@@ -540,7 +587,6 @@ input[type="range"] {
   padding: 15px;
   font-weight: 800;
   font-size: 16px;
-  background: #ffffff06;
   margin-top: 15px;
 }
 
@@ -565,6 +611,11 @@ input[type="range"] {
   border-bottom: 1px solid var(--border);
 }
 
+.list-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .list-row:last-child {
   border-bottom: none;
 }
@@ -586,10 +637,33 @@ input[type="range"] {
 }
 
 .wallet-money {
-  font-size: 32px;
+  font-size: clamp(21px,6.5vw,34px);
   color: var(--gold);
   font-weight: 900;
   margin: 17px 0;
+  overflow-wrap: anywhere;
+}
+
+#amountButtons {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+#amountButtons .withdraw-only {
+  grid-column: 1 / -1;
+  color: var(--gold);
+  background: #f9bb4315;
+  border-color: var(--gold);
+}
+
+#requestLimit {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+#profileBalance {
+  font-size: 22px;
   overflow-wrap: anywhere;
 }
 
@@ -611,7 +685,13 @@ input[type="range"] {
   font-weight: 800;
 }
 
-.wrap {
+.stat-icon {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-size: 23px;
   overflow-wrap: anywhere;
 }
 
@@ -660,11 +740,7 @@ input[type="range"] {
     letter-spacing: 2px;
   }
 
-  .balance-area {
-    font-size: 14px;
-  }
-
-  .logo {
+  .logo:not(.auth-logo) {
     width: 39px;
     height: 39px;
     font-size: 28px;
@@ -687,38 +763,9 @@ input[type="range"] {
   }
 
 }
-#balance {
-  font-size: clamp(11px, 3.5vw, 17px);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
 
-#walletBalance {
-  font-size: clamp(21px, 6.5vw, 34px);
-  overflow-wrap: anywhere;
-}
-
-#betPreview,
-#payoutPreview {
-  font-size: clamp(13px, 3.8vw, 21px);
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-#profileBalance {
-  font-size: 22px;
-  overflow-wrap: anywhere;
-}
-
-.balance-area {
-  min-width: 0;
-}
-
-.list-row > div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 </style>
+
 </head>
 
 <body>
@@ -744,128 +791,104 @@ input[type="range"] {
     <p>Вход в игровой аккаунт</p>
 
     <div class="notice">
+
       🎁 Стартовый бонус 1 000 игровых ₽
+
     </div>
 
-   <form id="authForm">
+    <form id="authForm" novalidate>
 
-  <input
-    type="text"
-    id="email"
-    placeholder="👤 Придумайте никнейм"
-    autocomplete="username"
-    autocapitalize="none"
-    spellcheck="false"
-    maxlength="24"
-    required>
+      <input
+        type="text"
+        id="nickname"
+        placeholder="👤 Никнейм"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        required>
 
-  <input
-    type="password"
-    id="password"
-    placeholder="🔒 Придумайте пароль"
-    autocomplete="current-password"
-    minlength="8"
-    required>
+      <input
+        type="password"
+        id="password"
+        placeholder="🔒 Пароль"
+        autocomplete="current-password"
+        required>
 
-  <button
-    type="button"
-    class="secondary"
-    id="showPasswordBtn"
-    style="margin-bottom:12px">
+      <button
+        type="button"
+        class="secondary"
+        id="showPasswordBtn"
+        style="margin-bottom:12px">
 
-    👁 Показать пароль
+        👁 Показать пароль
 
-  </button>
+      </button>
 
-  <button
-    type="submit"
-    class="primary"
-    id="loginBtn"
-    disabled>
+      <button
+        type="submit"
+        class="primary"
+        id="loginBtn"
+        disabled>
 
-    Войти
+        Войти
 
-  </button>
+      </button>
 
-  <button
-    type="button"
-    class="secondary mt"
-    id="registerBtn"
-    disabled>
+      <button
+        type="button"
+        class="secondary mt"
+        id="registerBtn"
+        disabled>
 
-    Создать аккаунт
+        Создать аккаунт
 
-  </button>
+      </button>
 
-  <div class="notice">
+    </form>
 
-    🎁 Стартовый бонус — 1 000 ₽
+    <div class="status" id="authStatus" role="status">
 
-    <br><br>
+      Запуск приложения…
 
-    Никнейм: от 3 до 24 символов.
+    </div>
 
-    <br>
+    <button
+      type="button"
+      class="secondary"
+      id="retryBtn"
+      hidden>
 
-    Пароль: минимум 8 символов.
+      ↻ Повторить подключение
 
-    <br><br>
+    </button>
 
-    Электронная почта не требуется.
+    <div class="notice">
+
+      Никнейм: от 3 до 24 символов.
+
+      <br>
+
+      Пароль при регистрации: минимум 8 символов.
+
+      <br><br>
+
+      Запомните свой пароль.
+      Восстановление через почту недоступно
+      для аккаунтов с никнеймом.
+
+    </div>
+
+    <div class="footer">
+
+      Только игровая валюта.
+
+      <br>
+
+      Без настоящих денежных переводов.
+
+    </div>
 
   </div>
-
-</form>
-
-<div id="passwordBox" class="notice" hidden>
-
-  <h2>🎉 Аккаунт создан!</h2>
-
-  <p>Ваш никнейм:</p>
-
-  <strong id="createdNickname"></strong>
-
-  <p style="margin-top:16px">
-    Ваш пароль:
-  </p>
-
-  <div
-    id="createdPassword"
-    style="
-      background:#10121a;
-      padding:16px;
-      border:1px solid #f8b94060;
-      border-radius:12px;
-      font-family:monospace;
-      color:#ffffff;
-      font-size:19px;
-      overflow-wrap:anywhere;
-      user-select:all;
-    ">
-  </div>
-
-  <button
-    type="button"
-    class="secondary mt"
-    id="copyPasswordBtn">
-
-    📋 Скопировать пароль
-
-  </button>
-
-  <p class="gold">
-    Обязательно сохрани пароль.
-    Повторно посмотреть его будет нельзя.
-  </p>
-
-  <button
-    type="button"
-    class="primary"
-    id="continueBtn">
-
-    Я сохранил пароль
-
-  </button>
 
 </div>
 
@@ -884,6 +907,7 @@ input[type="range"] {
       <div>
 
         <div class="brand-name">LEGA</div>
+
         <div class="brand-subtitle">UPGRADER</div>
 
       </div>
@@ -896,9 +920,7 @@ input[type="range"] {
 
       <span class="coin">₽</span>
 
-      <button type="button" class="plus" id="plusBtn">
-        +
-      </button>
+      <button class="plus" id="plusBtn">+</button>
 
     </div>
 
@@ -928,7 +950,9 @@ input[type="range"] {
 
   </nav>
 
-  <!-- ИГРОВОЙ РАЗДЕЛ -->
+  <!-- =======================================
+       ИГРА
+  ======================================== -->
 
   <section class="page" id="game">
 
@@ -938,7 +962,7 @@ input[type="range"] {
     </h1>
 
     <p>
-      Выбери ставку, множитель и испытай удачу
+      Выбери ставку, множитель и запусти вращение
     </p>
 
     <div class="card game-card">
@@ -995,7 +1019,7 @@ input[type="range"] {
 
       </div>
 
-      <div id="result" class="result" hidden></div>
+      <div class="result" id="result" hidden></div>
 
       <div class="divider"></div>
 
@@ -1008,7 +1032,7 @@ input[type="range"] {
         type="number"
         value="100"
         min="1"
-        max=""
+        max="999000000"
         step="1"
         inputmode="numeric">
 
@@ -1022,8 +1046,11 @@ input[type="range"] {
       <div class="quick" id="percentButtons">
 
         <button data-percent="25">25%</button>
+
         <button data-percent="50">50%</button>
+
         <button data-percent="75">75%</button>
+
         <button data-percent="100">Макс.</button>
 
       </div>
@@ -1035,10 +1062,15 @@ input[type="range"] {
       <div class="multiplier-grid" id="multipliers">
 
         <button data-m="1.2">×1.2</button>
+
         <button data-m="1.5">×1.5</button>
+
         <button data-m="2" class="active">×2</button>
+
         <button data-m="3">×3</button>
+
         <button data-m="5">×5</button>
+
         <button data-m="10">×10</button>
 
       </div>
@@ -1046,7 +1078,9 @@ input[type="range"] {
       <div class="divider"></div>
 
       <button class="primary" id="playBtn">
+
         ⇈ Улучшить
+
       </button>
 
       <label class="fast">
@@ -1064,193 +1098,184 @@ input[type="range"] {
       <h2>📜 Последние игры</h2>
 
       <div id="recentGames">
+
         <p>История пока пустая</p>
+
       </div>
 
     </div>
 
   </section>
 
-  <!-- КОШЕЛЁК -->
+  <!-- =======================================
+       КОШЕЛЁК
+  ======================================== -->
 
   <section class="page" id="wallet" hidden>
 
-  <h1>💰 Мой кошелёк</h1>
+    <h1>💰 Мой кошелёк</h1>
 
-  <div class="card wallet-card">
+    <div class="card wallet-card">
 
-    <p>Доступный баланс</p>
+      <p>Доступный баланс</p>
 
-    <div class="wallet-money" id="walletBalance">
-      0.00 ₽
-    </div>
+      <div class="wallet-money" id="walletBalance">
+        0.00 ₽
+      </div>
 
-    <small>
-      Виртуальная игровая валюта
-    </small>
-
-  </div>
-
-  <div class="card">
-
-    <h2>Создание заявки</h2>
-
-    <label class="label">
-      Тип операции
-    </label>
-
-    <select id="requestType">
-
-      <option value="deposit">
-        ➕ Пополнение
-      </option>
-
-      <option value="withdraw">
-        ➖ Вывод
-      </option>
-
-    </select>
-
-    <label class="label">
-      Сумма игровых ₽
-    </label>
-
-    <input
-      type="number"
-      id="requestAmount"
-      placeholder="Введите сумму"
-      min="1"
-      max="999000000"
-      step="1"
-      inputmode="numeric">
-
-    <div
-      id="requestLimit"
-      style="
-        color:#f9bb43;
-        font-size:13px;
-        margin-bottom:15px;
-        font-weight:700;
-      ">
-
-      Максимум: 999 000 000 ₽
+      <small>Виртуальная игровая валюта</small>
 
     </div>
 
-    <div
-      class="quick"
-      id="amountButtons"
-      style="
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:9px;
-      ">
+    <div class="card">
 
-      <button data-amount="1000">1K</button>
+      <h2>Создание заявки</h2>
 
-      <button data-amount="10000">10K</button>
+      <label class="label" for="requestType">
+        Тип операции
+      </label>
 
-      <button data-amount="100000">100K</button>
+      <select id="requestType">
 
-      <button data-amount="1000000">1M</button>
+        <option value="deposit">➕ Пополнение</option>
 
-      <button data-amount="10000000">10M</button>
+        <option value="withdraw">➖ Вывод</option>
 
-      <button data-amount="100000000">100M</button>
+      </select>
 
-      <button data-amount="250000000">250M</button>
+      <label class="label" for="requestAmount">
+        Сумма игровых ₽
+      </label>
 
-      <button data-amount="500000000">500M</button>
+      <input
+        type="number"
+        id="requestAmount"
+        placeholder="Введите сумму"
+        min="1"
+        max="999000000"
+        step="1"
+        inputmode="numeric">
 
-      <button data-amount="999000000">999M</button>
+      <div id="requestLimit">
+        Максимум: 999 000 000 ₽
+      </div>
 
-      <button
-        class="withdraw-only"
-        data-amount="1000000000"
-        style="
-          color:#f9bb43;
-          background:#f9bb4315;
-          border-color:#f9bb43;
-        "
-        hidden>
-        5 млрд
+      <div class="quick" id="amountButtons">
+
+        <button data-amount="1000">1K</button>
+
+        <button data-amount="10000">10K</button>
+
+        <button data-amount="100000">100K</button>
+
+        <button data-amount="1000000">1M</button>
+
+        <button data-amount="10000000">10M</button>
+
+        <button data-amount="100000000">100M</button>
+
+        <button data-amount="250000000">250M</button>
+
+        <button data-amount="500000000">500M</button>
+
+        <button data-amount="999000000">999M</button>
+
+        <button
+          class="withdraw-only"
+          data-amount="1000000000"
+          hidden>
+
+          1 млрд ₽
+
+        </button>
+
+      </div>
+
+      <button class="secondary mt" id="maxRequestBtn">
+        Максимальная сумма
+      </button>
+
+      <div class="notice">
+
+        👤 Получатель заявки:
+
+        <br>
+
+        <strong style="font-size:18px">
+          Lega_Top1234
+        </strong>
+
+        <br><br>
+
+        🕒 Ручная проверка администратором.
+
+        <br><br>
+
+        Максимальное пополнение:
+
+        <br>
+
+        <strong>999 000 000 ₽</strong>
+
+        <br><br>
+
+        Максимальный вывод:
+
+        <br>
+
+        <strong>1 000 000 000 ₽</strong>
+
+        <br><br>
+
+        При выводе игровые средства резервируются.
+        При отклонении заявки они возвращаются на баланс.
+
+        <br><br>
+
+        Без реальных переводов и обмена на Robux.
+
+      </div>
+
+      <button class="primary" id="requestBtn">
+
+        Отправить заявку
+
       </button>
 
     </div>
 
-    <button
-      class="secondary mt"
-      id="maxRequestBtn">
+    <div class="card">
 
-      Максимальная сумма
+      <h2>📋 Мои заявки</h2>
 
-    </button>
+      <button class="secondary" id="refreshWallet">
 
-    <div class="notice">
+        ↻ Обновить
 
-      👤 Получатель заявки:
+      </button>
 
-      <br>
-
-      <strong style="font-size:17px">
-        Lega_Top1234
-      </strong>
-
-      <br><br>
-
-      🕒 Ручная проверка администратором.
-
-      <br><br>
-
-      При выводе игровые средства резервируются.
-      Если заявка отклонена, они возвращаются
-      на баланс.
-
-      <br><br>
-
-      Только игровая валюта.
-      Без настоящих денежных переводов
-      и обмена на Robux.
+      <div id="myRequests"></div>
 
     </div>
 
-    <button class="primary" id="requestBtn">
+  </section>
 
-      Отправить заявку
-
-    </button>
-
-  </div>
-
-  <div class="card">
-
-    <h2>📋 Мои заявки</h2>
-
-    <button
-      class="secondary"
-      id="refreshWallet">
-
-      ↻ Обновить
-
-    </button>
-
-    <div id="myRequests"></div>
-
-  </div>
-
-</section>
-
-  <!-- ИСТОРИЯ -->
+  <!-- =======================================
+       ИСТОРИЯ ИГР
+  ======================================== -->
 
   <section class="page" id="history" hidden>
 
-    <h1>История игр</h1>
+    <h1>📜 История игр</h1>
 
     <p>Последние 100 игровых раундов</p>
 
     <div class="card">
 
       <button class="secondary" id="refreshHistory">
+
         ↻ Обновить историю
+
       </button>
 
       <div id="historyList"></div>
@@ -1259,7 +1284,9 @@ input[type="range"] {
 
   </section>
 
-  <!-- ПРОФИЛЬ -->
+  <!-- =======================================
+       ПРОФИЛЬ
+  ======================================== -->
 
   <section class="page" id="profile" hidden>
 
@@ -1269,9 +1296,9 @@ input[type="range"] {
 
       <div class="center">
 
-        <div style="font-size:55px">😎</div>
+        <div style="font-size:60px">😎</div>
 
-        <h2 class="wrap" id="userEmail"></h2>
+        <h2 class="wrap mt" id="userNickname"></h2>
 
         <strong class="gold" id="userRole">
           Игрок
@@ -1297,164 +1324,140 @@ input[type="range"] {
 
       <p>Стартовый бонус</p>
 
-      <strong class="green">🎁 1 000 ₽</strong>
+      <strong class="green">
+
+        🎁 1 000 ₽
+
+      </strong>
 
       <div class="divider"></div>
 
       <button
-  id="adminProfileBtn"
-  hidden
-  style="
-    width:100%;
-    padding:18px;
-    margin-bottom:12px;
-    border-radius:16px;
-    background:linear-gradient(
-      120deg,
-      #ffda72,
-      #f5ac31
-    );
-    color:#241700;
-    font-size:17px;
-    font-weight:900;
-    box-shadow:0 0 25px #f9bb4325;
-  ">
+        class="primary"
+        id="adminProfileBtn"
+        style="margin-bottom:12px"
+        hidden>
 
-  👑 Панель администратора
+        👑 Панель администратора
 
-</button>
-      
-      <button class="secondary" id="refreshProfile">
-        ↻ Обновить баланс
       </button>
 
-      <button class="secondary mt red" id="logoutBtn">
+      <button class="secondary" id="refreshProfile">
+
+        ↻ Обновить баланс
+
+      </button>
+
+      <button class="secondary mt" id="logoutBtn">
+
         Выйти из аккаунта
+
       </button>
 
     </div>
 
   </section>
 
-  <!-- АДМИН-ПАНЕЛЬ -->
+  <!-- =======================================
+       АДМИН-ПАНЕЛЬ
+  ======================================== -->
 
- <section class="page" id="admin" hidden>
+  <section class="page" id="admin" hidden>
 
-  <h1>
-    👑 Админ-панель
-  </h1>
+    <h1>👑 Админ-панель</h1>
 
-  <div class="notice">
+    <div class="notice">
 
-    <strong>
-      Доступ администратора
-    </strong>
+      <strong>Доступ администратора</strong>
 
-    <br>
+      <br>
 
-    Управление игровыми заявками и статистикой
+      Управление игровыми заявками и статистикой
 
-  </div>
+    </div>
 
-  <div class="grid2">
+    <div class="grid2">
 
-    <div class="card center">
+      <div class="card center">
 
-      <div style="font-size:27px">👥</div>
+        <div class="stat-icon">👥</div>
 
-      <p>Игроки</p>
+        <p>Игроки</p>
+
+        <strong class="gold stat-value" id="statUsers">
+          —
+        </strong>
+
+      </div>
+
+      <div class="card center">
+
+        <div class="stat-icon">🎮</div>
+
+        <p>Всего игр</p>
+
+        <strong class="gold stat-value" id="statGames">
+          —
+        </strong>
+
+      </div>
+
+      <div class="card center">
+
+        <div class="stat-icon">➕</div>
+
+        <p>Пополнения</p>
+
+        <strong class="green stat-value" id="statDeposits">
+          —
+        </strong>
+
+      </div>
+
+      <div class="card center">
+
+        <div class="stat-icon">➖</div>
+
+        <p>Выводы</p>
+
+        <strong class="red stat-value" id="statWithdrawals">
+          —
+        </strong>
+
+      </div>
+
+    </div>
+
+    <div class="card wallet-card">
+
+      <p>💰 Общий баланс игроков</p>
 
       <strong
-        class="gold"
-        id="statUsers"
-        style="font-size:24px">
-        0
+        class="gold wrap"
+        id="statBalance"
+        style="font-size:22px">
+
+        —
+
       </strong>
 
     </div>
 
-    <div class="card center">
+    <div class="card">
 
-      <div style="font-size:27px">🎮</div>
+      <h2>📋 Заявки на проверку</h2>
 
-      <p>Всего игр</p>
+      <p id="adminCount">Загрузка…</p>
 
-      <strong
-        class="gold"
-        id="statGames"
-        style="font-size:24px">
-        0
-      </strong>
+      <button class="primary" id="refreshAdmin">
 
-    </div>
+        ↻ Обновить данные
 
-    <div class="card center">
-
-      <div style="font-size:27px">➕</div>
-
-      <p>Пополнения</p>
-
-      <strong
-        class="green"
-        id="statDeposits"
-        style="font-size:24px">
-        0
-      </strong>
+      </button>
 
     </div>
 
-    <div class="card center">
-
-      <div style="font-size:27px">➖</div>
-
-      <p>Выводы</p>
-
-      <strong
-        class="red"
-        id="statWithdrawals"
-        style="font-size:24px">
-        0
-      </strong>
-
-    </div>
-
-  </div>
-
-  <div class="card wallet-card">
-
-    <p>💰 Общий баланс игроков</p>
-
-    <strong
-      class="gold"
-      id="statBalance"
-      style="
-        font-size:22px;
-        overflow-wrap:anywhere;
-      ">
-      0 ₽
-    </strong>
-
-  </div>
-
-  <div class="card">
-
-    <h2>📋 Заявки на проверку</h2>
-
-    <p id="adminCount">
-      Загрузка...
-    </p>
-
-    <button
-      class="primary"
-      id="refreshAdmin">
-
-      ↻ Обновить данные
-
-    </button>
-
-  </div>
-
-  <div id="adminRequests"></div>
+    <div id="adminRequests"></div>
 
   </section>
 
@@ -1477,46 +1480,69 @@ input[type="range"] {
 <div id="toast" class="toast" hidden></div>
 
 <!-- =========================================
-     JAVASCRIPT
+     ОСНОВНОЙ JAVASCRIPT
 ========================================== -->
 
 <script>
+
 (() => {
 
   "use strict";
 
-  // =========================================
-  // НАСТРОЙКИ SUPABASE
-  // ЗАМЕНИ ТОЛЬКО ЭТИ ДВЕ СТРОКИ
-  // =========================================
+  // ========================================
+  // ТВОИ НАСТРОЙКИ SUPABASE
+  // ========================================
 
-  // ==========================================
-// НАСТРОЙКИ SUPABASE
-// ==========================================
+  const PROJECT_ID = "pfdrauvsxhilnvuwqkae";
 
-const PROJECT_ID = "pfdrauvsxhilnvuwqkae";
+  const SUPABASE_URL =
+    "https://" + PROJECT_ID + ".supabase.co";
 
-const SUPABASE_URL = `https://${PROJECT_ID.trim()}.supabase.co`;
+  const SUPABASE_KEY =
+    "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
-const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
-  // =========================================
+  // Технический домен прежней системы никнеймов.
+  // Не меняй его без миграции существующих аккаунтов.
+
+  const AUTH_DOMAIN = "players.example.com";
+
+  // ========================================
+  // ИГРОВЫЕ ЛИМИТЫ
+  // ========================================
+
+  const BET_LIMIT = 999000000;
+
+  const DEPOSIT_LIMIT = 999000000;
+
+  const WITHDRAW_LIMIT = 1000000000;
 
   const $ = id => document.getElementById(id);
 
   let client = null;
+
   let currentUser = null;
+
   let balance = 0;
+
   let multiplier = 2;
+
   let isAdmin = false;
+
   let spinning = false;
+
   let rotation = 0;
+
   let authBusy = false;
+
+  let connected = false;
+
   let toastTimer = null;
+
   let initializing = false;
 
-  // =========================================
+  // ========================================
   // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-  // =========================================
+  // ========================================
 
   function money(value) {
 
@@ -1527,17 +1553,15 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
   }
 
-  function dateText(date) {
+  function dateText(value) {
 
-    return new Date(date).toLocaleString("ru-RU");
+    return new Date(value).toLocaleString("ru-RU");
 
   }
 
   function wait(ms) {
 
-    return new Promise(resolve => {
-      setTimeout(resolve, ms);
-    });
+    return new Promise(resolve => setTimeout(resolve, ms));
 
   }
 
@@ -1565,80 +1589,6 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
   }
 
-  function errorText(error) {
-
-    const message = error?.message || String(error);
-
-    const lower = message.toLowerCase();
-
-    if (lower.includes("invalid login credentials")) {
-      return "Неверная почта или пароль.";
-    }
-
-    if (lower.includes("email not confirmed")) {
-      return "Подтвердите электронную почту перед входом.";
-    }
-
-    if (lower.includes("already registered")) {
-      return "Аккаунт уже существует. Нажмите «Войти».";
-    }
-
-    if (lower.includes("invalid api key")) {
-      return "Неверный публичный ключ Supabase.";
-    }
-
-    if (lower.includes("failed to fetch")) {
-      return "Нет соединения с Supabase. Проверьте интернет и Project URL.";
-    }
-
-    if (lower.includes("rate limit")) {
-      return "Слишком много попыток. Попробуйте позже.";
-    }
-
-    if (lower.includes("signups not allowed")) {
-      return "Регистрация отключена в настройках Supabase.";
-    }
-
-    if (lower.includes("database error saving new user")) {
-      return "Ошибка создания профиля. Проверьте SQL-триггер create_profile.";
-    }
-
-    if (lower.includes("password should")) {
-      return "Пароль не соответствует требованиям Supabase.";
-    }
-
-    if (lower.includes("could not find the table")) {
-      return "Таблица не найдена. Выполните database.sql в Supabase.";
-    }
-
-    if (lower.includes("could not find the function")) {
-      return "Серверная функция не найдена. Проверьте database.sql.";
-    }
-
-    return message;
-
-  }
-
-  function check(response) {
-
-    if (response.error) {
-      throw response.error;
-    }
-
-    return response.data;
-
-  }
-
-  function requireClient() {
-
-    if (!client) {
-      throw new Error("Supabase не подключён.");
-    }
-
-    return client;
-
-  }
-
   function safeText(value) {
 
     const element = document.createElement("span");
@@ -1649,19 +1599,184 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
   }
 
+  function check(response) {
+
+    if (response.error) {
+
+      throw response.error;
+
+    }
+
+    return response.data;
+
+  }
+
+  function requireClient() {
+
+    if (!client || !connected) {
+
+      throw new Error("Supabase не подключён.");
+
+    }
+
+    return client;
+
+  }
+
+  function errorText(error) {
+
+    const message = error?.message || String(error);
+
+    const lower = message.toLowerCase();
+
+    if (
+      error?.code === "invalid_credentials" ||
+      lower.includes("invalid login credentials")
+    ) {
+
+      return "Неверный никнейм или пароль.";
+
+    }
+
+    if (lower.includes("email not confirmed")) {
+
+      return "Аккаунт ожидает подтверждения. Проверьте настройки Confirm email.";
+
+    }
+
+    if (
+      error?.code === "user_already_exists" ||
+      lower.includes("already registered")
+    ) {
+
+      return "Этот никнейм уже занят.";
+
+    }
+
+    if (
+      error?.code === "email_address_invalid" ||
+      lower.includes("email address") &&
+      lower.includes("invalid")
+    ) {
+
+      return "Supabase отклонил технический адрес регистрации. Проверьте AUTH_DOMAIN.";
+
+    }
+
+    if (lower.includes("invalid api key")) {
+
+      return "Неверный публичный ключ Supabase.";
+
+    }
+
+    if (lower.includes("failed to fetch")) {
+
+      return "Нет соединения с Supabase. Проверьте интернет и адрес проекта.";
+
+    }
+
+    if (
+      lower.includes("rate limit") ||
+      error?.status === 429
+    ) {
+
+      return "Слишком много попыток. Попробуйте позже.";
+
+    }
+
+    if (lower.includes("signups not allowed")) {
+
+      return "Регистрация отключена в Supabase.";
+
+    }
+
+    if (lower.includes("database error saving new user")) {
+
+      return "Ошибка создания профиля. Проверьте таблицу profiles и функцию create_profile.";
+
+    }
+
+    if (lower.includes("password should")) {
+
+      return "Пароль не соответствует требованиям Supabase.";
+
+    }
+
+    if (lower.includes("could not find the table")) {
+
+      return "Не найдена необходимая таблица в Supabase.";
+
+    }
+
+    if (lower.includes("could not find the function")) {
+
+      return "Не найдена серверная функция. Проверьте SQL-код Supabase.";
+
+    }
+
+    if (error?.name === "AbortError") {
+
+      return "Сервер не ответил вовремя. Проверьте соединение.";
+
+    }
+
+    return message;
+
+  }
+
   function setAuthBusy(value) {
 
     authBusy = value;
 
-    $("loginBtn").disabled = value || !client;
+    $("loginBtn").disabled = value || !connected;
 
-    $("registerBtn").disabled = value || !client;
+    $("registerBtn").disabled = value || !connected;
 
   }
 
-  // =========================================
-  // ПОДКЛЮЧЕНИЕ SUPABASE
-  // =========================================
+  function bindButton(id, handler) {
+
+    const button = $(id);
+
+    if (!button) {
+
+      console.warn("Не найдена кнопка:", id);
+
+      return;
+
+    }
+
+    button.addEventListener("click", async event => {
+
+      event.preventDefault();
+
+      try {
+
+        await handler();
+
+      } catch (error) {
+
+        console.error(error);
+
+        if (!$("authScreen").hidden) {
+
+          authMessage("❌ " + errorText(error), "red");
+
+        } else {
+
+          notify(errorText(error));
+
+        }
+
+      }
+
+    });
+
+  }
+
+  // ========================================
+  // ЗАГРУЗКА БИБЛИОТЕКИ SUPABASE
+  // ========================================
 
   function loadSupabaseLibrary() {
 
@@ -1680,7 +1795,17 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
       script.src =
         "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 
+      const timer = setTimeout(() => {
+
+        reject(
+          new Error("Превышено время загрузки библиотеки Supabase.")
+        );
+
+      }, 15000);
+
       script.onload = () => {
+
+        clearTimeout(timer);
 
         if (window.supabase?.createClient) {
 
@@ -1689,7 +1814,7 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
         } else {
 
           reject(
-            new Error("Библиотека Supabase не загрузилась.")
+            new Error("Библиотека Supabase недоступна.")
           );
 
         }
@@ -1698,11 +1823,10 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
       script.onerror = () => {
 
+        clearTimeout(timer);
+
         reject(
-          new Error(
-            "Не удалось загрузить библиотеку Supabase. " +
-            "Проверьте интернет и доступ к jsDelivr."
-          )
+          new Error("Не удалось загрузить библиотеку Supabase.")
         );
 
       };
@@ -1713,648 +1837,417 @@ const SUPABASE_KEY = "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
   }
 
- async function initialize() {
+  // ========================================
+  // ПОДКЛЮЧЕНИЕ SUPABASE
+  // ========================================
 
-  if (initializing) return;
+  async function initialize() {
 
-  initializing = true;
+    if (initializing) return;
 
-  $("retryBtn").hidden = true;
+    initializing = true;
 
-  setAuthBusy(true);
+    connected = false;
 
-  authMessage("⏳ Подключение к Supabase...", "gold");
+    $("retryBtn").hidden = true;
 
-  try {
+    setAuthBusy(true);
 
-    const cleanURL = new URL(
-      SUPABASE_URL.trim()
-    ).origin;
+    authMessage("⏳ Подключение к Supabase…", "gold");
 
-    if (
-      !SUPABASE_KEY ||
-      SUPABASE_KEY.includes("ВСТАВЬ")
-    ) {
-      throw new Error("Не указан публичный ключ Supabase");
+    try {
+
+      await loadSupabaseLibrary();
+
+      const cleanURL = new URL(SUPABASE_URL).origin;
+
+      client = window.supabase.createClient(
+
+        cleanURL,
+
+        SUPABASE_KEY.trim(),
+
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+
+      );
+
+      const controller = new AbortController();
+
+      const timer = setTimeout(() => {
+
+        controller.abort();
+
+      }, 15000);
+
+      let response;
+
+      try {
+
+        response = await fetch(
+          cleanURL + "/auth/v1/settings",
+          {
+            headers: {
+              apikey: SUPABASE_KEY.trim()
+            },
+            signal: controller.signal
+          }
+        );
+
+      } finally {
+
+        clearTimeout(timer);
+
+      }
+
+      if (!response.ok) {
+
+        const details = await response.text();
+
+        throw new Error(
+          "HTTP " + response.status + ": " +
+          details.slice(0, 350)
+        );
+
+      }
+
+      connected = true;
+
+      authMessage(
+        "✅ Supabase подключён",
+        "green"
+      );
+
+      const sessionData = check(
+        await client.auth.getSession()
+      );
+
+      if (sessionData.session?.user) {
+
+        authMessage("Восстановление аккаунта…", "gold");
+
+        await startApp(sessionData.session.user);
+
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
+      authMessage(
+        "❌ " + errorText(error),
+        "red"
+      );
+
+      $("retryBtn").hidden = false;
+
+    } finally {
+
+      initializing = false;
+
+      setAuthBusy(false);
+
     }
 
-    await loadSupabaseLibrary();
+  }
 
-    client = window.supabase.createClient(
-      cleanURL,
-      SUPABASE_KEY.trim(),
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
+  // ========================================
+  // НИКНЕЙМЫ
+  // ========================================
+
+  function validNickname(nickname) {
+
+    return /^[A-Za-zА-Яа-яЁё0-9_.-]{3,24}$/.test(
+      nickname
     );
 
-    // Проверяем доступность сервиса авторизации
+  }
 
-    const response = await fetch(
-      cleanURL + "/auth/v1/settings",
-      {
-        method: "GET",
-        headers: {
-          apikey: SUPABASE_KEY.trim()
-        }
-      }
-    );
+  async function nicknameToEmail(nickname) {
 
-    if (!response.ok) {
-
-      const details = await response.text();
+    if (!window.crypto?.subtle) {
 
       throw new Error(
-        "Ошибка HTTP: " + response.status +
-        "\nАдрес: " + cleanURL +
-        "\nОтвет: " + details
+        "Откройте приложение через HTTPS или localhost."
       );
 
     }
 
-    authMessage(
-      "✅ SUPABASE ПОДКЛЮЧЁН\n" +
-      "Версия подключения: 2.0\n" +
-      "Сервер: " + cleanURL,
-      "green"
+    const normalized = nickname
+      .trim()
+      .normalize("NFC")
+      .toLowerCase();
+
+    const bytes = new TextEncoder().encode(
+      normalized
     );
 
-    const { data, error } =
-      await client.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session?.user) {
-
-      await startApp(data.session.user);
-
-    }
-
-  } catch (error) {
-
-    console.error("Ошибка подключения:", error);
-
-    authMessage(
-      "❌ Ошибка подключения\n" +
-      error.message,
-      "red"
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      bytes
     );
 
-    $("retryBtn").hidden = false;
+    const hexadecimal = Array.from(
+      new Uint8Array(hash)
+    ).map(value => {
 
-  } finally {
+      return value.toString(16).padStart(2, "0");
 
-    initializing = false;
+    }).join("");
 
-    setAuthBusy(false);
+    return hexadecimal.slice(0, 48) +
+      "@" + AUTH_DOMAIN;
 
   }
 
-}
-
-  // =========================================
+  // ========================================
   // РЕГИСТРАЦИЯ
-  // =========================================
-// ==========================================
-// АВТОРИЗАЦИЯ ПО НИКНЕЙМУ
-// ==========================================
+  // ========================================
 
-  // ==========================================
-// РЕГИСТРАЦИЯ ПО НИКНЕЙМУ И ПАРОЛЮ
-// ==========================================
+  async function register() {
 
-// Укажи технический домен, который принадлежит
-// тебе или твоему проекту.
-const AUTH_DOMAIN = "players.example.com";
+    if (authBusy) return;
 
-// Проверка никнейма
+    const nickname = $("nickname")
+      .value
+      .trim()
+      .normalize("NFC");
 
-function validNickname(nickname) {
+    const password = $("password").value;
 
-  return /^[A-Za-zА-Яа-яЁё0-9_.-]{3,24}$/.test(
-    nickname
-  );
+    if (!nickname || !password) {
 
-}
+      authMessage(
+        "Введите никнейм и пароль.",
+        "red"
+      );
 
-// Преобразование никнейма в технический адрес
-
-async function nicknameToEmail(
-  nickname,
-  domain = AUTH_DOMAIN
-) {
-
-  const normalized = nickname
-    .trim()
-    .normalize("NFC")
-    .toLowerCase();
-
-  if (!window.crypto?.subtle) {
-
-    throw new Error(
-      "Откройте приложение через HTTPS или localhost."
-    );
-
-  }
-
-  const bytes = new TextEncoder().encode(
-    normalized
-  );
-
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    bytes
-  );
-
-  const hexadecimal = Array.from(
-    new Uint8Array(hash)
-  ).map(value => {
-
-    return value.toString(16).padStart(2, "0");
-
-  }).join("");
-
-  return hexadecimal.slice(0, 48) + "@" + domain;
-
-}
-
-// ==========================================
-// ПОКАЗАТЬ ИЛИ СКРЫТЬ ПАРОЛЬ
-// ==========================================
-
-$("showPasswordBtn").addEventListener(
-  "click",
-  () => {
-
-    const input = $("password");
-
-    if (input.type === "password") {
-
-      input.type = "text";
-
-      $("showPasswordBtn").textContent =
-        "🙈 Скрыть пароль";
-
-    } else {
-
-      input.type = "password";
-
-      $("showPasswordBtn").textContent =
-        "👁 Показать пароль";
+      return;
 
     }
 
-  }
-);
+    if (!validNickname(nickname)) {
 
-// ==========================================
-// СОЗДАНИЕ АККАУНТА
-// ==========================================
+      authMessage(
+        "Никнейм должен содержать от 3 до 24 символов. " +
+        "Разрешены буквы, цифры, точка, дефис и _. ",
+        "red"
+      );
 
-async function register() {
+      return;
 
-  if (authBusy) return;
+    }
 
-  const nickname = $("email")
-    .value
-    .trim()
-    .normalize("NFC");
+    if (password.length < 8) {
 
-  const password = $("password").value;
+      authMessage(
+        "Минимальная длина пароля — 8 символов.",
+        "red"
+      );
 
-  if (!nickname || !password) {
+      return;
 
-    authMessage(
-      "❌ Введите никнейм и пароль.",
-      "red"
-    );
+    }
 
-    return;
+    setAuthBusy(true);
 
-  }
+    $("registerBtn").textContent = "Создание…";
 
-  if (!validNickname(nickname)) {
+    authMessage("⏳ Создаём аккаунт…", "gold");
 
-    authMessage(
-      "❌ Никнейм должен содержать от 3 до 24 символов. " +
-      "Разрешены буквы, цифры, точка, дефис и _. ",
-      "red"
-    );
+    try {
 
-    return;
+      const db = requireClient();
 
-  }
+      const email = await nicknameToEmail(
+        nickname
+      );
 
-  if (password.length < 8) {
+      const data = check(
 
-    authMessage(
-      "❌ Минимальная длина пароля — 8 символов.",
-      "red"
-    );
+        await db.auth.signUp({
 
-    return;
+          email: email,
 
-  }
+          password: password,
 
-  if (AUTH_DOMAIN.includes("ТВОЙ-ДОМЕН")) {
+          options: {
 
-    authMessage(
-      "❌ Не указан технический домен AUTH_DOMAIN.",
-      "red"
-    );
+            data: {
 
-    return;
+              nickname: nickname
 
-  }
-
-  setAuthBusy(true);
-
-  $("registerBtn").textContent =
-    "Создание аккаунта…";
-
-  authMessage(
-    "⏳ Регистрируем аккаунт…",
-    "gold"
-  );
-
-  try {
-
-    const db = requireClient();
-
-    const email = await nicknameToEmail(
-      nickname
-    );
-
-    const { data, error } =
-      await db.auth.signUp({
-
-        email: email,
-
-        password: password,
-
-        options: {
-
-          data: {
-
-            nickname: nickname
+            }
 
           }
 
-        }
+        })
 
-      });
-
-    if (error) {
-
-      throw error;
-
-    }
-
-    if (!data.user) {
-
-      throw new Error(
-        "Не удалось создать аккаунт."
       );
 
-    }
+      if (!data.user) {
 
-    if (!data.session) {
-
-      throw new Error(
-        "Активная сессия не создана. " +
-        "Проверьте настройку Confirm email " +
-        "или попробуйте войти в существующий аккаунт."
-      );
-
-    }
-
-    authMessage(
-      "✅ Аккаунт создан!",
-      "green"
-    );
-
-    await startApp(data.user);
-
-    notify(
-      "🎁 Добро пожаловать, " +
-      nickname +
-      "! Стартовый бонус 1 000 ₽"
-    );
-
-  } catch (error) {
-
-    console.error("Ошибка регистрации:", error);
-
-    let message =
-      error.message || "Неизвестная ошибка";
-
-    if (
-      error.code === "user_already_exists" ||
-      message.toLowerCase().includes("already registered")
-    ) {
-
-      message = "Этот никнейм уже занят.";
-
-    } else if (
-      error.code === "email_address_invalid"
-    ) {
-
-      message =
-        "Supabase отклонил технический адрес. " +
-        "Проверьте AUTH_DOMAIN.";
-
-    } else if (
-      message.toLowerCase().includes("database error")
-    ) {
-
-      message =
-        "Ошибка создания профиля в Supabase. " +
-        "Проверьте таблицу profiles и функцию create_profile.";
-
-    } else if (
-      message.toLowerCase().includes("rate limit")
-    ) {
-
-      message =
-        "Слишком много попыток. Попробуйте позже.";
-
-    } else if (
-      message.toLowerCase().includes("signups not allowed")
-    ) {
-
-      message =
-        "Регистрация отключена в Supabase.";
-
-    }
-
-    authMessage(
-      "❌ " + message +
-      "\nКод ошибки: " +
-      (error.code || error.status || "не указан"),
-      "red"
-    );
-
-  } finally {
-
-    setAuthBusy(false);
-
-    $("registerBtn").textContent =
-      "Создать аккаунт";
-
-  }
-
-}
-
-// ==========================================
-// ВХОД ПО НИКНЕЙМУ И ПАРОЛЮ
-// ==========================================
-
-async function login() {
-
-  if (authBusy) return;
-
-  const nickname = $("email")
-    .value
-    .trim()
-    .normalize("NFC");
-
-  const password = $("password").value;
-
-  if (!nickname || !password) {
-
-    authMessage(
-      "❌ Введите никнейм и пароль.",
-      "red"
-    );
-
-    return;
-
-  }
-
-  if (!validNickname(nickname)) {
-
-    authMessage(
-      "❌ Некорректный никнейм.",
-      "red"
-    );
-
-    return;
-
-  }
-
-  setAuthBusy(true);
-
-  $("loginBtn").textContent = "Вход…";
-
-  authMessage(
-    "⏳ Проверяем аккаунт…",
-    "gold"
-  );
-
-  try {
-
-    const db = requireClient();
-
-    const email = await nicknameToEmail(
-      nickname
-    );
-
-    let { data, error } =
-      await db.auth.signInWithPassword({
-
-        email: email,
-
-        password: password
-
-      });
-
-    // Поддержка аккаунтов, созданных
-    // предыдущей версией приложения
-
-    if (
-      error?.code === "invalid_credentials" &&
-      AUTH_DOMAIN !== "players.example.com"
-    ) {
-
-      const oldEmail = await nicknameToEmail(
-        nickname,
-        "players.example.com"
-      );
-
-      const oldLogin =
-        await db.auth.signInWithPassword({
-
-          email: oldEmail,
-
-          password: password
-
-        });
-
-      if (!oldLogin.error) {
-
-        data = oldLogin.data;
-
-        error = null;
+        throw new Error(
+          "Не удалось создать аккаунт."
+        );
 
       }
 
-    }
+      if (!data.session) {
 
-    if (error) {
+        throw new Error(
+          "Сессия не создана. Проверьте Confirm email " +
+          "или попробуйте войти в существующий аккаунт."
+        );
 
-      throw error;
-
-    }
-
-    if (!data.user) {
-
-      throw new Error(
-        "Аккаунт не найден."
-      );
-
-    }
-
-    await startApp(data.user);
-
-    notify(
-      "✅ Добро пожаловать, " +
-      nickname + "!"
-    );
-
-  } catch (error) {
-
-    console.error("Ошибка входа:", error);
-
-    let message = error.message;
-
-    if (
-      error.code === "invalid_credentials" ||
-      message.toLowerCase().includes(
-        "invalid login credentials"
-      )
-    ) {
-
-      message = "Неверный никнейм или пароль.";
-
-    }
-
-    authMessage(
-      "❌ " + message +
-      "\nКод ошибки: " +
-      (error.code || error.status || "не указан"),
-      "red"
-    );
-
-  } finally {
-
-    setAuthBusy(false);
-
-    $("loginBtn").textContent = "Войти";
-
-  }
-
-}
-  
- startApp(data.user);
-
-    notify("✅ Добро пожаловать!");
-
-  } catch (error) {
-
-    console.error("Вход:", error);
-
-    authMessage(
-      "❌ " + errorText(error),
-      "red"
-    );
-
-  } finally {
-
-    setAuthBusy(false);
-
-    $("loginBtn").textContent = "Войти";
-
-  }
-
-}
-
-// ==========================================
-// КОПИРОВАНИЕ ПАРОЛЯ
-// ==========================================
-
-$("copyPasswordBtn").addEventListener(
-  "click",
-  async () => {
-
-    try {
-
-      const password =
-        $("createdPassword").textContent;
-
-      await navigator.clipboard.writeText(password);
-
-      $("copyPasswordBtn").textContent =
-        "✅ Пароль скопирован";
-
-    } catch (error) {
-
-      notify(
-        "Выделите пароль и скопируйте его вручную."
-      );
-
-    }
-
-  }
-);
-
-// ==========================================
-// ПРОДОЛЖЕНИЕ РЕГИСТРАЦИИ
-// ==========================================
-
-$("continueBtn").addEventListener(
-  "click",
-  async () => {
-
-    if (!pendingUser) return;
-
-    $("continueBtn").disabled = true;
-
-    try {
-
-      await startApp(pendingUser);
-
-      $("createdPassword").textContent = "";
-
-      $("passwordBox").hidden = true;
-
-      $("authForm").hidden = false;
-
-      pendingUser = null;
-
-      notify(
-        "🎁 Добро пожаловать! Начислено 1 000 ₽"
-      );
-
-    } catch (error) {
+      }
 
       authMessage(
-        errorText(error),
+        "Аккаунт создан. Загружаем профиль…",
+        "green"
+      );
+
+      await startApp(data.user);
+
+      notify(
+        "🎁 Добро пожаловать, " +
+        nickname +
+        "! Стартовый бонус 1 000 ₽"
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      authMessage(
+        "❌ " + errorText(error) +
+        (error.code ? "\nКод: " + error.code : ""),
         "red"
       );
 
     } finally {
 
-      $("continueBtn").disabled = false;
+      setAuthBusy(false);
+
+      $("registerBtn").textContent =
+        "Создать аккаунт";
 
     }
 
   }
-);
-  startApp(user) {
+
+  // ========================================
+  // ВХОД
+  // ========================================
+
+  async function login() {
+
+    if (authBusy) return;
+
+    const nickname = $("nickname")
+      .value
+      .trim()
+      .normalize("NFC");
+
+    const password = $("password").value;
+
+    if (!nickname || !password) {
+
+      authMessage(
+        "Введите никнейм и пароль.",
+        "red"
+      );
+
+      return;
+
+    }
+
+    if (
+      !nickname.includes("@") &&
+      !validNickname(nickname)
+    ) {
+
+      authMessage(
+        "Некорректный никнейм.",
+        "red"
+      );
+
+      return;
+
+    }
+
+    setAuthBusy(true);
+
+    $("loginBtn").textContent = "Вход…";
+
+    authMessage(
+      "⏳ Проверяем аккаунт…",
+      "gold"
+    );
+
+    try {
+
+      const db = requireClient();
+
+      // Поддержка старых аккаунтов с почтой.
+
+      const email = nickname.includes("@")
+        ? nickname.toLowerCase()
+        : await nicknameToEmail(nickname);
+
+      const data = check(
+
+        await db.auth.signInWithPassword({
+
+          email: email,
+
+          password: password
+
+        })
+
+      );
+
+      if (!data.user) {
+
+        throw new Error(
+          "Не удалось получить пользователя."
+        );
+
+      }
+
+      await startApp(data.user);
+
+      notify("✅ Успешный вход!");
+
+    } catch (error) {
+
+      console.error(error);
+
+      authMessage(
+        "❌ " + errorText(error),
+        "red"
+      );
+
+    } finally {
+
+      setAuthBusy(false);
+
+      $("loginBtn").textContent = "Войти";
+
+    }
+
+  }
+
+  // ========================================
+  // ЗАПУСК ПРИЛОЖЕНИЯ
+  // ========================================
+
+  async function startApp(user) {
 
     currentUser = user;
 
@@ -2365,7 +2258,7 @@ $("continueBtn").addEventListener(
     } catch (error) {
 
       throw new Error(
-        "Авторизация выполнена, но профиль не загрузился. " +
+        "Авторизация выполнена, но профиль не загружен. " +
         errorText(error)
       );
 
@@ -2377,6 +2270,11 @@ $("continueBtn").addEventListener(
 
     $("password").value = "";
 
+    $("password").type = "password";
+
+    $("showPasswordBtn").textContent =
+      "👁 Показать пароль";
+
     updateGame();
 
     try {
@@ -2385,41 +2283,40 @@ $("continueBtn").addEventListener(
 
     } catch (error) {
 
-      notify("Ошибка истории: " + errorText(error));
+      notify(
+        "Не удалось загрузить историю: " +
+        errorText(error)
+      );
 
     }
 
   }
 
-  // =========================================
+  // ========================================
   // ВЫХОД
-  // =========================================
+  // ========================================
 
   async function logout() {
 
     if (spinning) return;
 
-    try {
+    const db = requireClient();
 
-      const db = requireClient();
+    check(
 
-      check(
-        await db.auth.signOut({ scope: "local" })
-      );
+      await db.auth.signOut({
+        scope: "local"
+      })
 
-      location.reload();
+    );
 
-    } catch (error) {
-
-      notify(errorText(error));
-
-    }
+    location.reload();
 
   }
 
-  // =========================================
-  // БАЛАНС И ПРОФИЛЬ
-  // =========================================
+  // ========================================
+  // ПРОФИЛЬ И БАЛАНС
+  // ========================================
 
   function drawBalance() {
 
@@ -2433,7 +2330,7 @@ $("continueBtn").addEventListener(
 
     $("betRange").max = Math.max(
       1,
-      Math.min(1000000000, Math.floor(balance))
+      Math.min(BET_LIMIT, Math.floor(balance))
     );
 
   }
@@ -2444,7 +2341,9 @@ $("continueBtn").addEventListener(
 
     if (!currentUser) {
 
-      throw new Error("Пользователь не авторизован.");
+      throw new Error(
+        "Пользователь не авторизован."
+      );
 
     }
 
@@ -2461,22 +2360,22 @@ $("continueBtn").addEventListener(
     if (!data) {
 
       throw new Error(
-        "Профиль не найден в таблице profiles. " +
-        "Проверьте создание профилей в Supabase."
+        "Профиль отсутствует в таблице profiles. " +
+        "Проверьте функцию create_profile."
       );
 
     }
 
     balance = Number(data.balance);
 
-    isAdmin = Boolean(data.is_admin);
+    isAdmin = data.is_admin === true;
 
     $("adminTab").hidden = !isAdmin;
 
-    $("adminTab").hidden = !isAdmin;
-    
-    $("userEmail").textContent =
-  data.nickname || "Игрок";
+    $("adminProfileBtn").hidden = !isAdmin;
+
+    $("userNickname").textContent =
+      data.nickname || "Игрок";
 
     $("userId").textContent = currentUser.id;
 
@@ -2488,9 +2387,9 @@ $("continueBtn").addEventListener(
 
   }
 
-  // =========================================
+  // ========================================
   // НАВИГАЦИЯ
-  // =========================================
+  // ========================================
 
   async function openPage(pageName) {
 
@@ -2504,11 +2403,12 @@ $("continueBtn").addEventListener(
 
     }
 
-    document.querySelectorAll(".page").forEach(page => {
+    document.querySelectorAll(".page")
+      .forEach(page => {
 
-      page.hidden = page.id !== pageName;
+        page.hidden = page.id !== pageName;
 
-    });
+      });
 
     document.querySelectorAll("#tabs button")
       .forEach(button => {
@@ -2526,7 +2426,10 @@ $("continueBtn").addEventListener(
 
       await loadProfile();
 
-      if (pageName === "game") {
+      if (
+        pageName === "game" ||
+        pageName === "history"
+      ) {
 
         await loadHistory();
 
@@ -2538,13 +2441,15 @@ $("continueBtn").addEventListener(
 
       }
 
-      if (pageName === "history") {
-
-        await loadHistory();
-
-      }
-
       if (pageName === "admin") {
+
+        if (!isAdmin) {
+
+          await openPage("profile");
+
+          return;
+
+        }
 
         await loadAdmin();
 
@@ -2558,9 +2463,9 @@ $("continueBtn").addEventListener(
 
   }
 
-  // =========================================
+  // ========================================
   // ИГРОВОЙ ИНТЕРФЕЙС
-  // =========================================
+  // ========================================
 
   function updateGame() {
 
@@ -2634,9 +2539,7 @@ $("continueBtn").addEventListener(
     );
 
     $("bet").value = Math.min(
-      1000000000
-      
-      ,
+      BET_LIMIT,
       Math.max(1, value)
     );
 
@@ -2670,9 +2573,9 @@ $("continueBtn").addEventListener(
 
   }
 
-  // =========================================
-  // ИГРА
-  // =========================================
+  // ========================================
+  // СЕРВЕРНАЯ ИГРА
+  // ========================================
 
   async function play() {
 
@@ -2681,12 +2584,14 @@ $("continueBtn").addEventListener(
     const bet = Number($("bet").value);
 
     if (
-      !Number.isInteger(bet) ||
+      !Number.isSafeInteger(bet) ||
       bet < 1 ||
-      bet > 1000000000
+      bet > BET_LIMIT
     ) {
 
-      notify("Введите целую ставку от 1 до 1 000 000 ₽");
+      notify(
+        "Введите целую ставку от 1 до 999 000 000 ₽"
+      );
 
       return;
 
@@ -2713,6 +2618,7 @@ $("continueBtn").addEventListener(
         await db.rpc("play_game", {
 
           p_bet: bet,
+
           p_multiplier: multiplier
 
         })
@@ -2747,7 +2653,8 @@ $("continueBtn").addEventListener(
 
       if (result.won) {
 
-        const profit = Number(result.payout) - bet;
+        const profit =
+          Number(result.payout) - bet;
 
         $("result").className = "result win";
 
@@ -2760,7 +2667,8 @@ $("continueBtn").addEventListener(
         $("result").className = "result lose";
 
         $("result").textContent =
-          "Неудача! −" + money(bet) + " ₽";
+          "Неудача! −" +
+          money(bet) + " ₽";
 
       }
 
@@ -2770,7 +2678,9 @@ $("continueBtn").addEventListener(
 
       } catch (error) {
 
-        notify("Не удалось обновить историю.");
+        notify(
+          "Не удалось обновить историю."
+        );
 
       }
 
@@ -2778,7 +2688,7 @@ $("continueBtn").addEventListener(
 
       notify(
         errorText(error) +
-        "\nПроверьте баланс и историю перед повтором."
+        "\nПроверьте баланс и историю."
       );
 
       try {
@@ -2803,9 +2713,9 @@ $("continueBtn").addEventListener(
 
   }
 
-  // =========================================
+  // ========================================
   // ИСТОРИЯ ИГР
-  // =========================================
+  // ========================================
 
   async function loadHistory() {
 
@@ -2817,7 +2727,9 @@ $("continueBtn").addEventListener(
         .from("games")
         .select("*")
         .eq("user_id", currentUser.id)
-        .order("created_at", { ascending: false })
+        .order("created_at", {
+          ascending: false
+        })
         .limit(100)
 
     );
@@ -2825,7 +2737,7 @@ $("continueBtn").addEventListener(
     if (!games.length) {
 
       $("historyList").innerHTML =
-        "<p class='mt'>История игр пока пустая.</p>";
+        "<p class='mt'>История пока пустая.</p>";
 
       $("recentGames").innerHTML =
         "<p>Сыграйте первый раунд.</p>";
@@ -2839,24 +2751,33 @@ $("continueBtn").addEventListener(
       const profit =
         Number(game.payout) - Number(game.bet);
 
-      const color = game.won ? "green" : "red";
+      const color = game.won
+        ? "green"
+        : "red";
 
       return `
+
         <div class="list-row">
 
           <div>
 
             <strong>
+
               ${money(game.bet)} ₽
               ×${Number(game.multiplier)}
+
             </strong>
 
             <small>
+
               ${dateText(game.created_at)}
+
             </small>
 
             <small>
+
               Шанс ${Number(game.chance).toFixed(2)}%
+
             </small>
 
           </div>
@@ -2864,216 +2785,194 @@ $("continueBtn").addEventListener(
           <div class="list-right">
 
             <strong class="${color}">
+
               ${profit > 0 ? "+" : ""}${money(profit)} ₽
+
             </strong>
 
             <small>
+
               ${game.won ? "Победа" : "Проигрыш"}
+
             </small>
 
           </div>
 
         </div>
+
       `;
 
     });
 
-    $("historyList").innerHTML = rows.join("");
+    $("historyList").innerHTML =
+      rows.join("");
 
     $("recentGames").innerHTML =
       rows.slice(0, 5).join("");
 
   }
 
-  // =========================================
-  // ЗАЯВКИ
-  // =========================================
+  // ========================================
+  // ЛИМИТЫ ПОПОЛНЕНИЯ И ВЫВОДА
+  // ========================================
 
-  // ==========================================
-// ЛИМИТЫ ИГРОВОЙ ВАЛЮТЫ
-// ==========================================
+  function updateRequestLimit() {
 
-const DEPOSIT_LIMIT = 999000000;
+    const withdraw =
+      $("requestType").value === "withdraw";
 
-const WITHDRAW_LIMIT = 2000000000;
+    const limit = withdraw
+      ? WITHDRAW_LIMIT
+      : DEPOSIT_LIMIT;
 
-// Изменение лимита при выборе операции
+    $("requestAmount").max = limit;
 
-function updateRequestLimit() {
+    $("requestLimit").textContent =
+      "Максимум: " +
+      limit.toLocaleString("ru-RU") +
+      " ₽";
 
-  const type = $("requestType").value;
+    document.querySelectorAll(".withdraw-only")
+      .forEach(button => {
 
-  const withdraw = type === "withdraw";
+        button.hidden = !withdraw;
 
-  const limit = withdraw
-    ? WITHDRAW_LIMIT
-    : DEPOSIT_LIMIT;
+      });
 
-  $("requestAmount").max = limit;
+    $("maxRequestBtn").textContent = withdraw
+      ? "Вывести максимум"
+      : "Пополнить на максимум";
 
-  $("requestLimit").textContent =
-    "Максимум: " +
-    limit.toLocaleString("ru-RU") +
-    " ₽";
+    if (Number($("requestAmount").value) > limit) {
 
-  document.querySelectorAll(".withdraw-only")
-    .forEach(button => {
-
-      button.hidden = !withdraw;
-
-    });
-
-  $("maxRequestBtn").textContent = withdraw
-    ? "Вывести максимум"
-    : "Пополнить на максимум";
-
-  if (Number($("requestAmount").value) > limit) {
-
-    $("requestAmount").value = limit;
-
-  }
-
-}
-
-$("requestType").addEventListener(
-  "change",
-  updateRequestLimit
-);
-
-// Кнопка максимальной суммы
-
-$("maxRequestBtn").addEventListener(
-  "click",
-  () => {
-
-    const type = $("requestType").value;
-
-    if (type === "withdraw") {
-
-      $("requestAmount").value = Math.min(
-        Math.floor(balance),
-        WITHDRAW_LIMIT
-      );
-
-    } else {
-
-      $("requestAmount").value = DEPOSIT_LIMIT;
+      $("requestAmount").value = limit;
 
     }
 
   }
-);
 
-updateRequestLimit();
+  // ========================================
+  // СОЗДАНИЕ ЗАЯВКИ
+  // ========================================
 
-// ==========================================
-// ОТПРАВКА ЗАЯВКИ
-// ==========================================
+  async function sendRequest() {
 
-async function sendRequest() {
+    if ($("requestBtn").disabled) return;
 
-  const amount = Number(
-    $("requestAmount").value
-  );
-
-  const type = $("requestType").value;
-
-  if (
-    !Number.isSafeInteger(amount) ||
-    amount < 1
-  ) {
-
-    notify("Введите корректную целую сумму");
-
-    return;
-
-  }
-
-  if (
-    type === "deposit" &&
-    amount > DEPOSIT_LIMIT
-  ) {
-
-    notify(
-      "Максимальное пополнение 999 000 000 ₽"
+    const amount = Number(
+      $("requestAmount").value
     );
 
-    return;
+    const type = $("requestType").value;
 
-  }
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount < 1
+    ) {
 
-  if (
-    type === "withdraw" &&
-    amount > WITHDRAW_LIMIT
-  ) {
+      notify(
+        "Введите корректную целую сумму."
+      );
 
-    notify(
-      "Максимальный вывод 2 000 000 000 ₽"
-    );
+      return;
 
-    return;
+    }
 
-  }
+    if (
+      type === "deposit" &&
+      amount > DEPOSIT_LIMIT
+    ) {
 
-  if (
-    type === "withdraw" &&
-    amount > balance
-  ) {
+      notify(
+        "Максимальное пополнение 999 000 000 ₽"
+      );
 
-    notify("Недостаточно игровых ₽");
+      return;
 
-    return;
+    }
 
-  }
+    if (
+      type === "withdraw" &&
+      amount > WITHDRAW_LIMIT
+    ) {
 
-  $("requestBtn").disabled = true;
+      notify(
+        "Максимальный вывод 1 000 000 000 ₽"
+      );
 
-  $("requestBtn").textContent =
-    "Отправка заявки…";
+      return;
 
-  try {
+    }
 
-    const db = requireClient();
+    if (
+      type === "withdraw" &&
+      amount > balance
+    ) {
 
-    check(
+      notify("Недостаточно игровых ₽");
 
-      await db.rpc("create_request", {
+      return;
 
-        p_type: type,
+    }
 
-        p_amount: amount
-
-      })
-
-    );
-
-    $("requestAmount").value = "";
-
-    notify(
-      "✅ Заявка на " +
-      money(amount) +
-      " ₽ отправлена Lega_Top1234"
-    );
-
-    await refreshWallet();
-
-  } catch (error) {
-
-    notify(
-      errorText(error) +
-      "\nПроверьте список заявок перед повтором."
-    );
-
-  } finally {
-
-    $("requestBtn").disabled = false;
+    $("requestBtn").disabled = true;
 
     $("requestBtn").textContent =
-      "Отправить заявку";
+      "Отправка заявки…";
+
+    try {
+
+      const db = requireClient();
+
+      check(
+
+        await db.rpc("create_request", {
+
+          p_type: type,
+
+          p_amount: amount
+
+        })
+
+      );
+
+      $("requestAmount").value = "";
+
+      notify(
+        "✅ Заявка на " +
+        money(amount) +
+        " ₽ отправлена Lega_Top1234"
+      );
+
+      try {
+
+        await refreshWallet();
+
+      } catch (error) {
+
+        notify(
+          "Заявка создана. Обновите кошелёк вручную."
+        );
+
+      }
+
+    } catch (error) {
+
+      notify(
+        errorText(error) +
+        "\nПеред повтором проверьте список заявок."
+      );
+
+    } finally {
+
+      $("requestBtn").disabled = false;
+
+      $("requestBtn").textContent =
+        "Отправить заявку";
+
+    }
 
   }
-
-}
 
   async function refreshWallet() {
 
@@ -3093,7 +2992,9 @@ async function sendRequest() {
         .from("requests")
         .select("*")
         .eq("user_id", currentUser.id)
-        .order("created_at", { ascending: false })
+        .order("created_at", {
+          ascending: false
+        })
         .limit(100)
 
     );
@@ -3109,32 +3010,38 @@ async function sendRequest() {
 
     const statuses = {
 
-      pending: ["На проверке", "gold"],
+      pending: ["🕒 На проверке", "gold"],
 
-      approved: ["Одобрено", "green"],
+      approved: ["✅ Одобрено", "green"],
 
-      rejected: ["Отклонено", "red"]
+      rejected: ["❌ Отклонено", "red"]
 
     };
 
     $("myRequests").innerHTML =
       requests.map(request => {
 
-        const status = statuses[request.status];
+        const status = statuses[request.status] ||
+          ["Неизвестно", "gold"];
 
         return `
+
           <div class="list-row">
 
             <div>
 
               <strong>
+
                 ${request.type === "deposit"
                   ? "➕ Пополнение"
                   : "➖ Вывод"}
+
               </strong>
 
               <small>
+
                 ${dateText(request.created_at)}
+
               </small>
 
             </div>
@@ -3142,69 +3049,88 @@ async function sendRequest() {
             <div class="list-right">
 
               <strong>
+
                 ${money(request.amount)} ₽
+
               </strong>
 
               <small class="${status[1]}">
+
                 ${status[0]}
+
               </small>
 
             </div>
 
           </div>
+
         `;
 
       }).join("");
 
   }
 
-  // =========================================
+  // ========================================
+  // СТАТИСТИКА АДМИНИСТРАТОРА
+  // ========================================
+
+  async function loadAdminStats() {
+
+    if (!isAdmin) return;
+
+    const db = requireClient();
+
+    const stats = check(
+
+      await db.rpc("admin_stats")
+
+    );
+
+    $("statUsers").textContent =
+      Number(stats.users).toLocaleString("ru-RU");
+
+    $("statGames").textContent =
+      Number(stats.games).toLocaleString("ru-RU");
+
+    $("statDeposits").textContent =
+      Number(stats.deposits).toLocaleString("ru-RU");
+
+    $("statWithdrawals").textContent =
+      Number(stats.withdrawals).toLocaleString("ru-RU");
+
+    $("statBalance").textContent =
+      money(stats.total_balance) + " ₽";
+
+  }
+
+  // ========================================
   // АДМИН-ПАНЕЛЬ
-  // =========================================
+  // ========================================
 
-  // ==========================================
-// СТАТИСТИКА АДМИНИСТРАТОРА
-// ==========================================
-
-async function loadAdminStats() {
-
-  if (!isAdmin) return;
-
-  const db = requireClient();
-
-  const stats = check(
-
-    await db.rpc("admin_stats")
-
-  );
-
-  $("statUsers").textContent =
-    Number(stats.users).toLocaleString("ru-RU");
-
-  $("statGames").textContent =
-    Number(stats.games).toLocaleString("ru-RU");
-
-  $("statDeposits").textContent =
-    Number(stats.deposits).toLocaleString("ru-RU");
-
-  $("statWithdrawals").textContent =
-    Number(stats.withdrawals).toLocaleString("ru-RU");
-
-  $("statBalance").textContent =
-    money(stats.total_balance) + " ₽";
-
-}
-  
   async function loadAdmin() {
 
     if (!isAdmin) {
 
-      throw new Error("Нет прав администратора.");
+      throw new Error(
+        "Нет прав администратора."
+      );
 
     }
 
-    await loadAdminStats();
-    
+    try {
+
+      await loadAdminStats();
+
+    } catch (error) {
+
+      console.warn(error);
+
+      notify(
+        "Статистика недоступна. Проверьте функцию admin_stats."
+      );
+
+    }
+
     const db = requireClient();
 
     const requests = check(
@@ -3213,13 +3139,16 @@ async function loadAdminStats() {
         .from("requests")
         .select("*, profiles(nickname)")
         .eq("status", "pending")
-        .order("created_at", { ascending: true })
+        .order("created_at", {
+          ascending: true
+        })
         .limit(100)
 
     );
 
     $("adminCount").textContent =
-      "На проверке: " + requests.length +
+      "На проверке: " +
+      requests.length +
       " (показано до 100)";
 
     if (!requests.length) {
@@ -3244,14 +3173,22 @@ async function loadAdminStats() {
 
           </h2>
 
-          <h1>
+          <h1 class="wrap">
+
             ${money(request.amount)} ₽
+
           </h1>
 
           <p class="wrap">
 
             Игрок:
-            ${safeText(request.profiles?.nickname || "Игрок")}
+            <strong>
+
+              ${safeText(
+                request.profiles?.nickname || "Игрок"
+              )}
+
+            </strong>
 
           </p>
 
@@ -3281,14 +3218,18 @@ async function loadAdminStats() {
               class="approve"
               data-request-id="${request.id}"
               data-decision="approve">
+
               ✓ Одобрить
+
             </button>
 
             <button
               class="reject"
               data-request-id="${request.id}"
               data-decision="reject">
+
               ✕ Отклонить
+
             </button>
 
           </div>
@@ -3298,6 +3239,10 @@ async function loadAdminStats() {
       `).join("");
 
   }
+
+  // ========================================
+  // ОБРАБОТКА ЗАЯВОК
+  // ========================================
 
   async function processRequest(id, approve) {
 
@@ -3316,6 +3261,7 @@ async function loadAdminStats() {
       await db.rpc("process_request", {
 
         p_id: id,
+
         p_approve: approve
 
       })
@@ -3325,48 +3271,47 @@ async function loadAdminStats() {
     notify(
       approve
         ? "✅ Заявка одобрена"
-        : "Заявка отклонена"
+        : "❌ Заявка отклонена"
     );
-
-    await loadAdmin();
 
     await loadProfile();
 
-  }
-
-  // =========================================
-  // ПОДКЛЮЧЕНИЕ ВСЕХ КНОПОК
-  // =========================================
-
-  function bindButton(id, handler) {
-
-    $(id).addEventListener("click", async () => {
-
-      try {
-
-        await handler();
-
-      } catch (error) {
-
-        console.error(error);
-
-        notify(errorText(error));
-
-      }
-
-    });
+    await loadAdmin();
 
   }
 
-  $("authForm").addEventListener("submit", event => {
+  // ========================================
+  // ПОДКЛЮЧЕНИЕ КНОПОК
+  // ========================================
 
-    event.preventDefault();
+  $("authForm").addEventListener(
+    "submit",
+    event => {
 
-    login();
+      event.preventDefault();
 
-  });
+      login();
+
+    }
+  );
 
   bindButton("registerBtn", register);
+
+  bindButton("showPasswordBtn", () => {
+
+    const input = $("password");
+
+    const visible = input.type === "text";
+
+    input.type = visible
+      ? "password"
+      : "text";
+
+    $("showPasswordBtn").textContent = visible
+      ? "👁 Показать пароль"
+      : "🙈 Скрыть пароль";
+
+  });
 
   bindButton("retryBtn", () => {
 
@@ -3375,14 +3320,18 @@ async function loadAdminStats() {
   });
 
   bindButton("logoutBtn", logout);
-  
+
+  bindButton("plusBtn", () => {
+
+    return openPage("wallet");
+
+  });
+
   bindButton("adminProfileBtn", () => {
 
-  openPage("admin");
+    return openPage("admin");
 
-});
-
-  bindButton("plusBtn", () => openPage("wallet"));
+  });
 
   bindButton("playBtn", play);
 
@@ -3402,9 +3351,31 @@ async function loadAdminStats() {
 
   });
 
+  bindButton("maxRequestBtn", () => {
+
+    const type = $("requestType").value;
+
+    if (type === "withdraw") {
+
+      $("requestAmount").value = Math.min(
+        Math.floor(balance),
+        WITHDRAW_LIMIT
+      );
+
+    } else {
+
+      $("requestAmount").value =
+        DEPOSIT_LIMIT;
+
+    }
+
+  });
+
   $("tabs").addEventListener("click", event => {
 
-    const button = event.target.closest("[data-page]");
+    const button = event.target.closest(
+      "[data-page]"
+    );
 
     if (!button) return;
 
@@ -3412,7 +3383,10 @@ async function loadAdminStats() {
 
   });
 
-  $("bet").addEventListener("input", updateGame);
+  $("bet").addEventListener(
+    "input",
+    updateGame
+  );
 
   $("betRange").addEventListener("input", () => {
 
@@ -3422,51 +3396,89 @@ async function loadAdminStats() {
 
   });
 
-  $("percentButtons").addEventListener("click", event => {
+  $("percentButtons").addEventListener(
+    "click",
+    event => {
 
-    const button = event.target.closest("[data-percent]");
+      const button = event.target.closest(
+        "[data-percent]"
+      );
 
-    if (!button) return;
+      if (!button) return;
 
-    setPercent(Number(button.dataset.percent));
+      setPercent(
+        Number(button.dataset.percent)
+      );
 
-  });
+    }
+  );
 
-  $("multipliers").addEventListener("click", event => {
+  $("multipliers").addEventListener(
+    "click",
+    event => {
 
-    const button = event.target.closest("[data-m]");
+      const button = event.target.closest(
+        "[data-m]"
+      );
 
-    if (!button) return;
+      if (!button) return;
 
-    setMultiplier(Number(button.dataset.m));
+      setMultiplier(
+        Number(button.dataset.m)
+      );
 
-  });
+    }
+  );
 
-  $("amountButtons").addEventListener("click", event => {
+  $("requestType").addEventListener(
+    "change",
+    updateRequestLimit
+  );
 
-    const button = event.target.closest("[data-amount]");
+  $("amountButtons").addEventListener(
+    "click",
+    event => {
 
-    if (!button) return;
+      const button = event.target.closest(
+        "[data-amount]"
+      );
 
-    $("requestAmount").value = button.dataset.amount;
+      if (!button) return;
 
-  });
+      $("requestAmount").value =
+        button.dataset.amount;
+
+    }
+  );
 
   $("adminRequests").addEventListener(
     "click",
     async event => {
 
-      const button = event.target.closest("[data-request-id]");
+      const button = event.target.closest(
+        "[data-request-id]"
+      );
 
       if (!button || button.disabled) return;
 
-      button.disabled = true;
+      const buttons = button
+        .closest(".card")
+        .querySelectorAll("button");
+
+      buttons.forEach(item => {
+
+        item.disabled = true;
+
+      });
 
       try {
 
         await processRequest(
+
           button.dataset.requestId,
+
           button.dataset.decision === "approve"
+
         );
 
       } catch (error) {
@@ -3475,31 +3487,185 @@ async function loadAdminStats() {
 
       } finally {
 
-        button.disabled = false;
+        buttons.forEach(item => {
+
+          item.disabled = false;
+
+        });
 
       }
 
     }
   );
 
-  window.addEventListener("unhandledrejection", event => {
-
-    console.error(event.reason);
-
-    notify(errorText(event.reason));
-
-  });
-
-  // =========================================
-  // ЗАПУСК
-  // =========================================
+  // ========================================
+  // ЗАПУСК ПРИЛОЖЕНИЯ
+  // ========================================
 
   updateGame();
+
+  updateRequestLimit();
 
   initialize();
 
 })();
+
 </script>
+
+<!--
+
+=====================================================
+SQL ДЛЯ SUPABASE
+=====================================================
+
+Этот блок не выполняется браузером.
+
+Скопируй код от begin; до commit; включительно
+в Supabase SQL Editor и нажми Run.
+
+Предназначен для существующей базы LEGA UPGRADE.
+
+=====================================================
+
+begin;
+
+create or replace function public.create_request(
+  p_type text,
+  p_amount numeric
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+
+  v_user uuid := auth.uid();
+  v_balance numeric;
+  v_id uuid;
+
+begin
+
+  if v_user is null then
+
+    raise exception 'Необходима авторизация';
+
+  end if;
+
+  if p_type is null
+    or p_type not in ('deposit','withdraw') then
+
+    raise exception 'Неверный тип заявки';
+
+  end if;
+
+  if p_amount is null
+    or p_amount < 1
+    or p_amount <> trunc(p_amount) then
+
+    raise exception 'Введите корректную целую сумму';
+
+  end if;
+
+  if p_type = 'deposit'
+    and p_amount > 999000000 then
+
+    raise exception
+      'Максимальное пополнение 999 000 000 ₽';
+
+  end if;
+
+  if p_type = 'withdraw'
+    and p_amount > 1000000000 then
+
+    raise exception
+      'Максимальный вывод 1 000 000 000 ₽';
+
+  end if;
+
+  select balance
+  into v_balance
+  from public.profiles
+  where id = v_user
+  for update;
+
+  if not found then
+
+    raise exception 'Профиль не найден';
+
+  end if;
+
+  if (
+    select count(*)
+    from public.requests
+    where user_id = v_user
+    and status = 'pending'
+  ) >= 5 then
+
+    raise exception
+      'У вас уже 5 активных заявок';
+
+  end if;
+
+  if p_type = 'withdraw' then
+
+    if v_balance < p_amount then
+
+      raise exception
+        'Недостаточно игровых ₽';
+
+    end if;
+
+    update public.profiles
+    set balance = balance - p_amount
+    where id = v_user
+    returning balance into v_balance;
+
+  end if;
+
+  insert into public.requests (
+    user_id,
+    type,
+    amount,
+    recipient,
+    status
+  )
+  values (
+    v_user,
+    p_type,
+    p_amount,
+    'Lega_Top1234',
+    'pending'
+  )
+
+  returning id into v_id;
+
+  return jsonb_build_object(
+    'success', true,
+    'id', v_id,
+    'amount', p_amount,
+    'type', p_type,
+    'balance', v_balance
+  );
+
+end;
+$$;
+
+revoke execute on function
+public.create_request(text, numeric)
+from public, anon;
+
+grant execute on function
+public.create_request(text, numeric)
+to authenticated;
+
+commit;
+
+=====================================================
+КОНЕЦ SQL
+=====================================================
+
+-->
 
 </body>
 </html>
