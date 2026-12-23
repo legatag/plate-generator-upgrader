@@ -5,6 +5,7 @@
 <meta name="viewport"
   content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f15">
+
 <title>LEGA UPGRADE</title>
 
 <script>
@@ -39,14 +40,13 @@ window.addEventListener("unhandledrejection", function(event) {
 :root {
   --bg: #0d0f15;
   --card: #181b24;
-  --card2: #222632;
-  --border: #303541;
+  --border: #303b4d;
   --gold: #f9bb43;
-  --gold2: #ffda70;
   --text: #f4f5fa;
-  --muted: #969eb3;
+  --muted: #a3aec3;
   --green: #45db99;
   --red: #ff6383;
+  --ice: #a9e2ff;
 }
 
 * {
@@ -56,17 +56,25 @@ window.addEventListener("unhandledrejection", function(event) {
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
   color: var(--text);
   font-family: Arial, sans-serif;
-  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      #17314b 0,
+      transparent 380px
+    ),
+    var(--bg);
 }
 
 [hidden] {
   display: none !important;
 }
 
-button, input, select {
+button,
+input,
+select {
   font: inherit;
 }
 
@@ -77,7 +85,7 @@ button {
 }
 
 button:active {
-  transform: scale(.96);
+  transform: scale(.97);
 }
 
 button:disabled {
@@ -92,7 +100,6 @@ h1, h2, h3, p {
 h1 {
   font-size: 25px;
   font-weight: 900;
-  letter-spacing: -.7px;
 }
 
 h2 {
@@ -121,12 +128,20 @@ small {
   color: var(--red);
 }
 
+.ice {
+  color: var(--ice);
+}
+
 .center {
   text-align: center;
 }
 
 .wrap {
   overflow-wrap: anywhere;
+}
+
+.mt {
+  margin-top: 12px;
 }
 
 .container {
@@ -144,18 +159,17 @@ small {
 }
 
 .logo {
-  background: linear-gradient(135deg, #ffda72, #f7ab31);
-  color: #241800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   width: 48px;
   height: 48px;
   border-radius: 15px;
+  background: linear-gradient(135deg, #ffda72, #f7ab31);
+  color: #241800;
   font-size: 34px;
   font-weight: 900;
-  display: grid;
-  place-items: center;
   transform: rotate(-5deg);
-  box-shadow: 0 0 30px #ffb72e18;
-  flex-shrink: 0;
 }
 
 .auth-container {
@@ -171,9 +185,9 @@ small {
 .auth-logo {
   width: 80px;
   height: 80px;
-  font-size: 52px;
   margin: 0 auto 20px;
   border-radius: 25px;
+  font-size: 52px;
 }
 
 .auth-title {
@@ -193,17 +207,18 @@ input:not([type="range"]):not([type="checkbox"]),
 select {
   width: 100%;
   padding: 15px;
+  margin-bottom: 13px;
   border-radius: 14px;
-  border: 1px solid #343946;
+  border: 1px solid #343f50;
   background: #10121a;
   color: white;
   font-size: 16px;
-  margin-bottom: 13px;
   outline: none;
 }
 
-input:focus {
-  border-color: var(--gold) !important;
+input:focus,
+select:focus {
+  border-color: var(--gold);
 }
 
 input::placeholder {
@@ -211,50 +226,46 @@ input::placeholder {
 }
 
 .primary {
+  width: 100%;
+  padding: 17px;
+  border-radius: 15px;
   background: linear-gradient(115deg, #ffdb71, #f5ad36);
   color: #281b00;
-  width: 100%;
-  border-radius: 15px;
-  padding: 17px;
   font-weight: 900;
   font-size: 18px;
-  box-shadow: 0 8px 30px #f8b94012;
 }
 
 .secondary {
-  background: #242834;
-  color: #c4cadd;
-  border: 1px solid #343947;
+  width: 100%;
   padding: 14px;
   border-radius: 13px;
-  width: 100%;
+  border: 1px solid #343f50;
+  background: #242834;
+  color: #d4deef;
   font-weight: 700;
 }
 
-.mt {
-  margin-top: 12px;
-}
-
 .notice {
-  background: #f8b9400e;
-  border: 1px solid #f8b94040;
-  color: var(--gold);
-  border-radius: 14px;
   padding: 14px;
-  font-size: 14px;
   margin: 15px 0;
+  border-radius: 14px;
+  border: 1px solid #f8b94040;
+  background: #f8b9400e;
+  color: var(--gold);
+  font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .status {
   padding: 12px;
-  border-radius: 12px;
-  background: #ffffff06;
-  font-size: 13px;
   margin: 12px 0;
+  border-radius: 12px;
+  background: #ffffff08;
+  font-size: 13px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  line-height: 1.5;
 }
 
 .header {
@@ -277,9 +288,9 @@ input::placeholder {
 }
 
 .brand-subtitle {
-  color: var(--gold);
-  letter-spacing: 3px;
   margin-top: 4px;
+  color: var(--ice);
+  letter-spacing: 3px;
   font-size: 10px;
   font-weight: 900;
 }
@@ -288,8 +299,8 @@ input::placeholder {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-weight: 900;
   min-width: 0;
+  font-weight: 900;
 }
 
 #balance {
@@ -300,35 +311,35 @@ input::placeholder {
 }
 
 .coin {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   width: 25px;
   height: 25px;
+  border: 3px solid #ffdf81;
   border-radius: 50%;
   background: #f8bb45;
   color: #945600;
-  display: grid;
-  place-items: center;
-  border: 3px solid #ffdf81;
   font-weight: 900;
-  flex-shrink: 0;
 }
 
 .plus {
-  background: var(--gold);
-  color: #231800;
-  border-radius: 13px;
+  flex-shrink: 0;
   width: 39px;
   height: 39px;
+  border-radius: 13px;
+  background: var(--gold);
+  color: #231800;
   font-size: 27px;
   font-weight: 700;
-  flex-shrink: 0;
 }
 
 .tabs {
   display: flex;
   overflow-x: auto;
   gap: 20px;
-  border-bottom: 1px solid var(--border);
   margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
   scrollbar-width: none;
 }
 
@@ -337,12 +348,12 @@ input::placeholder {
 }
 
 .tabs button {
+  padding: 14px 2px;
+  border-bottom: 3px solid transparent;
   background: none;
   color: var(--muted);
   font-size: 15px;
-  padding: 14px 2px;
   font-weight: 800;
-  border-bottom: 3px solid transparent;
   white-space: nowrap;
 }
 
@@ -352,14 +363,14 @@ input::placeholder {
 }
 
 .badge {
-  color: var(--gold);
-  font-size: 10px;
   padding: 6px 8px;
-  background: #f8b94010;
-  border: 1px solid #f8b94050;
+  border: 1px solid #a9e2ff55;
   border-radius: 8px;
-  vertical-align: middle;
+  background: #a9e2ff10;
+  color: var(--ice);
+  font-size: 10px;
   letter-spacing: 1px;
+  vertical-align: middle;
 }
 
 .game-card {
@@ -384,14 +395,8 @@ input::placeholder {
     #f8bd4b 0deg .55deg,
     transparent .55deg 4deg
   );
-  mask: radial-gradient(
-    transparent 65%,
-    black 65.5%
-  );
-  -webkit-mask: radial-gradient(
-    transparent 65%,
-    black 65.5%
-  );
+  mask: radial-gradient(transparent 65%, black 65.5%);
+  -webkit-mask: radial-gradient(transparent 65%, black 65.5%);
 }
 
 .wheel {
@@ -402,20 +407,19 @@ input::placeholder {
     #f9bb43 0% 45%,
     #383c49 45% 100%
   );
-  box-shadow: 0 0 30px #f9bb4310;
 }
 
 .wheel-inner {
   position: absolute;
   inset: 4%;
-  border-radius: 50%;
-  background: #13151d;
-  border: 7px solid #181b24;
-  box-shadow: inset 0 0 0 1px #303441;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  border: 7px solid #181b24;
+  border-radius: 50%;
+  background: #13151d;
+  box-shadow: inset 0 0 0 1px #303441;
 }
 
 .chance-label {
@@ -426,15 +430,15 @@ input::placeholder {
 }
 
 .chance-number {
+  margin: 12px 0;
   font-size: clamp(32px, 11vw, 55px);
   font-weight: 900;
-  margin: 12px 0;
   letter-spacing: -2px;
 }
 
 .chance-info {
-  font-size: 13px;
   color: var(--muted);
+  font-size: 13px;
 }
 
 .pointer {
@@ -442,14 +446,13 @@ input::placeholder {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  transform: rotate(0deg);
 }
 
 .pointer::before {
   content: "";
   position: absolute;
-  left: 50%;
   top: 0;
+  left: 50%;
   transform: translateX(-50%);
   border-left: 17px solid transparent;
   border-right: 17px solid transparent;
@@ -466,18 +469,20 @@ input::placeholder {
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
   border-top: 29px solid #f7b238;
-}.grid2 {
+}
+
+.grid2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .amount-card {
-  border-radius: 16px;
   padding: 17px 7px;
-  text-align: center;
   border: 1px solid #f9bb4350;
+  border-radius: 16px;
   background: linear-gradient(145deg, #f9bb4310, #1d2029);
+  text-align: center;
 }
 
 .amount-card:first-child {
@@ -495,22 +500,22 @@ input::placeholder {
 
 .divider {
   height: 1px;
-  background: var(--border);
   margin: 20px 0;
+  background: var(--border);
 }
 
 .label {
   display: block;
+  margin-bottom: 12px;
+  color: #bac1d4;
   font-size: 15px;
   font-weight: 700;
-  color: #bac1d4;
-  margin-bottom: 12px;
 }
 
 input[type="range"] {
   width: 100%;
-  accent-color: var(--gold);
   margin: 5px 0 20px;
+  accent-color: var(--gold);
 }
 
 .quick {
@@ -520,11 +525,11 @@ input[type="range"] {
 }
 
 .quick button {
-  color: #b7bed1;
   padding: 13px 3px;
-  background: #232731;
-  border-radius: 12px;
   border: 1px solid #343844;
+  border-radius: 12px;
+  background: #232731;
+  color: #b7bed1;
   font-size: 15px;
   font-weight: 800;
 }
@@ -536,7 +541,6 @@ input[type="range"] {
   gap: 10px;
   margin-top: 18px;
   color: #aab2c6;
-  font-size: 15px;
   font-weight: 700;
 }
 
@@ -547,24 +551,23 @@ input[type="range"] {
 }
 
 .result {
-  text-align: center;
-  border-radius: 14px;
   padding: 15px;
-  font-weight: 800;
-  font-size: 16px;
   margin-top: 15px;
+  border-radius: 14px;
+  text-align: center;
+  font-weight: 800;
 }
 
 .result.win {
+  border: 1px solid #45db9940;
   background: #45db9914;
   color: var(--green);
-  border: 1px solid #45db9940;
 }
 
 .result.lose {
+  border: 1px solid #ff638340;
   background: #ff638314;
   color: var(--red);
-  border: 1px solid #ff638340;
 }
 
 .list-row {
@@ -596,16 +599,16 @@ input[type="range"] {
 }
 
 .wallet-card {
-  text-align: center;
-  background: linear-gradient(135deg, #282319, #181b24);
   border-color: #f9bb4340;
+  background: linear-gradient(135deg, #282319, #181b24);
+  text-align: center;
 }
 
 .wallet-money {
-  font-size: clamp(21px, 6.5vw, 34px);
-  color: var(--gold);
-  font-weight: 900;
   margin: 17px 0;
+  color: var(--gold);
+  font-size: clamp(21px, 6.5vw, 34px);
+  font-weight: 900;
   overflow-wrap: anywhere;
 }
 
@@ -615,16 +618,16 @@ input[type="range"] {
 
 #amountButtons .withdraw-only {
   grid-column: 1 / -1;
-  color: var(--gold);
-  background: #f9bb4315;
   border-color: var(--gold);
+  background: #f9bb4315;
+  color: var(--gold);
 }
 
 #requestLimit {
-  color: var(--gold);
-  font-weight: 700;
-  font-size: 13px;
   margin-bottom: 15px;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 #profileBalance {
@@ -632,27 +635,28 @@ input[type="range"] {
   overflow-wrap: anywhere;
 }
 
-.approve {
-  background: #45db9918;
-  border: 1px solid #45db9940;
-  color: var(--green);
-  border-radius: 13px;
+.approve,
+.reject {
   padding: 13px;
+  border-radius: 13px;
   font-weight: 800;
+}
+
+.approve {
+  border: 1px solid #45db9940;
+  background: #45db9918;
+  color: var(--green);
 }
 
 .reject {
-  background: #ff638318;
   border: 1px solid #ff638340;
+  background: #ff638318;
   color: var(--red);
-  border-radius: 13px;
-  padding: 13px;
-  font-weight: 800;
 }
 
 .stat-icon {
-  font-size: 27px;
   margin-bottom: 10px;
+  font-size: 27px;
 }
 
 .stat-value {
@@ -666,24 +670,59 @@ input[type="range"] {
   bottom: 25px;
   left: 50%;
   transform: translateX(-50%);
-  background: #282c38;
+  width: min(92%, 460px);
+  padding: 17px;
   border: 1px solid #464d60;
   border-radius: 15px;
-  width: min(92%, 460px);
-  text-align: center;
-  padding: 17px;
-  font-size: 14px;
+  background: #282c38;
   box-shadow: 0 10px 40px #0009;
+  font-size: 14px;
+  text-align: center;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .footer {
-  text-align: center;
-  color: #777f93;
+  padding: 20px 10px;
+  color: #8995a9;
   font-size: 12px;
   line-height: 1.7;
-  padding: 20px 10px;
+  text-align: center;
+}
+
+/* ЗИМНЕЕ ОФОРМЛЕНИЕ */
+.snow {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -30px;
+  color: #e6f7ff;
+  user-select: none;
+  opacity: .7;
+  animation: snowfall linear infinite;
+  text-shadow: 0 0 8px #a9e2ff;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -30px, 0) rotate(0deg);
+  }
+
+  to {
+    transform: translate3d(35px, 110vh, 0) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
 }
 
 @media (max-width: 380px) {
@@ -731,7 +770,7 @@ input[type="range"] {
 
 <body>
 
-<!-- АВТОРИЗАЦИЯ -->
+<div class="snow" id="snow" aria-hidden="true"></div><!-- ВХОД И РЕГИСТРАЦИЯ -->
 <div class="auth-container" id="authScreen">
   <div class="card center">
     <div class="logo auth-logo">⇈</div>
@@ -740,12 +779,12 @@ input[type="range"] {
       LEGA <span class="gold">UPGRADE</span>
     </div>
 
-    <div class="auth-subtitle">UPGRADER</div>
+    <div class="auth-subtitle">❄ WINTER EDITION ❄</div>
 
     <p>Вход в игровой аккаунт</p>
 
     <div class="notice">
-      🎁 Стартовый бонус 1 000 игровых ₽
+      🎁 Стартовый бонус: 1 000 игровых ₽
     </div>
 
     <form id="authForm" novalidate>
@@ -822,31 +861,42 @@ input[type="range"] {
 
 <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
 <main class="container" id="app" hidden>
+
   <header class="header">
     <div class="brand">
       <div class="logo">⇈</div>
 
       <div>
         <div class="brand-name">LEGA</div>
-        <div class="brand-subtitle">UPGRADER</div>
+        <div class="brand-subtitle">❄ WINTER UPGRADE</div>
       </div>
     </div>
 
     <div class="balance-area">
       <span id="balance">0.00</span>
       <span class="coin">₽</span>
-      <button class="plus" id="plusBtn">+</button>
+      <button class="plus" id="plusBtn" type="button">+</button>
     </div>
   </header>
 
   <nav class="tabs" id="tabs">
-    <button class="active" data-page="game">
+    <button class="active" data-page="game" type="button">
       ⇈ Апгрейд
     </button>
-    <button data-page="wallet">Кошелёк</button>
-    <button data-page="history">История</button>
-    <button data-page="profile">Профиль</button>
-    <button data-page="admin" id="adminTab" hidden>
+
+    <button data-page="wallet" type="button">
+      Кошелёк
+    </button>
+
+    <button data-page="history" type="button">
+      История
+    </button>
+
+    <button data-page="profile" type="button">
+      Профиль
+    </button>
+
+    <button data-page="admin" id="adminTab" type="button" hidden>
       👑 Админ
     </button>
   </nav>
@@ -855,7 +905,7 @@ input[type="range"] {
   <section class="page" id="game">
     <h1>
       Апгрейд ₽
-      <span class="badge">ДЕМО-РЕЖИМ</span>
+      <span class="badge">❄ ДЕМО-РЕЖИМ</span>
     </h1>
 
     <p>
@@ -895,7 +945,9 @@ input[type="range"] {
 
       <div class="divider"></div>
 
-      <label class="label" for="bet">Сумма ставки</label>
+      <label class="label" for="bet">
+        Сумма ставки
+      </label>
 
       <input
         id="bet"
@@ -914,10 +966,10 @@ input[type="range"] {
         value="100">
 
       <div class="quick" id="percentButtons">
-        <button data-percent="25">25%</button>
-        <button data-percent="50">50%</button>
-        <button data-percent="75">75%</button>
-        <button data-percent="100">Макс.</button>
+        <button type="button" data-percent="25">25%</button>
+        <button type="button" data-percent="50">50%</button>
+        <button type="button" data-percent="75">75%</button>
+        <button type="button" data-percent="100">Макс.</button>
       </div>
 
       <div class="divider"></div>
@@ -949,7 +1001,7 @@ input[type="range"] {
 
       <div class="divider"></div>
 
-      <button class="primary" id="playBtn">
+      <button class="primary" id="playBtn" type="button">
         ⇈ Улучшить
       </button>
 
@@ -965,7 +1017,9 @@ input[type="range"] {
         <p>История пока пустая</p>
       </div>
     </div>
-  </section>  <!-- КОШЕЛЁК -->
+  </section>
+
+  <!-- КОШЕЛЁК -->
   <section class="page" id="wallet" hidden>
     <h1>💰 Мой кошелёк</h1>
 
@@ -983,6 +1037,7 @@ input[type="range"] {
       <label class="label" for="requestType">
         Тип операции
       </label>
+
       <select id="requestType">
         <option value="deposit">➕ Пополнение</option>
         <option value="withdraw">➖ Вывод</option>
@@ -991,6 +1046,7 @@ input[type="range"] {
       <label class="label" for="requestAmount">
         Сумма игровых ₽
       </label>
+
       <input
         type="number"
         id="requestAmount"
@@ -1001,20 +1057,22 @@ input[type="range"] {
         inputmode="numeric">
 
       <div id="requestLimit">
-        Максимум: 999 000 000 ₽
+        Максимум: 999 000 000 ₽ на заявку
       </div>
 
       <div class="quick" id="amountButtons">
-        <button data-amount="1000">1K</button>
-        <button data-amount="10000">10K</button>
-        <button data-amount="100000">100K</button>
-        <button data-amount="1000000">1M</button>
-        <button data-amount="10000000">10M</button>
-        <button data-amount="100000000">100M</button>
-        <button data-amount="250000000">250M</button>
-        <button data-amount="500000000">500M</button>
-        <button data-amount="999000000">999M</button>
+        <button type="button" data-amount="1000">1K</button>
+        <button type="button" data-amount="10000">10K</button>
+        <button type="button" data-amount="100000">100K</button>
+        <button type="button" data-amount="1000000">1M</button>
+        <button type="button" data-amount="10000000">10M</button>
+        <button type="button" data-amount="100000000">100M</button>
+        <button type="button" data-amount="250000000">250M</button>
+        <button type="button" data-amount="500000000">500M</button>
+        <button type="button" data-amount="999000000">999M</button>
+
         <button
+          type="button"
           class="withdraw-only"
           data-amount="1000000000"
           hidden>
@@ -1022,7 +1080,10 @@ input[type="range"] {
         </button>
       </div>
 
-      <button class="secondary mt" id="maxRequestBtn">
+      <button
+        class="secondary mt"
+        id="maxRequestBtn"
+        type="button">
         Максимальная сумма
       </button>
 
@@ -1031,32 +1092,43 @@ input[type="range"] {
         <br>
         <strong style="font-size:18px">Lega_Top1234</strong>
         <br><br>
-        🕒 Ручная проверка администратором.
+
+        🕒 Заявки проверяет администратор.
         <br><br>
+
         Максимальное пополнение:
         <br>
-        <strong>999 000 000 ₽</strong>
+        <strong>999 000 000 ₽ на заявку</strong>
         <br><br>
-        Максимальный вывод:
+
+        Суточный лимит вывода:
         <br>
-        <strong>1 000 000 000 ₽</strong>
+        <strong>1 000 000 000 ₽ по московскому времени</strong>
         <br><br>
+
+        В лимит входят заявки на проверке и одобренные
+        заявки, созданные за текущие сутки.
+        <br><br>
+
         При выводе игровые средства резервируются.
         При отклонении заявки они возвращаются на баланс.
         <br><br>
+
         Без реальных переводов и обмена на Robux.
       </div>
 
-      <button class="primary" id="requestBtn">
+      <button class="primary" id="requestBtn" type="button">
         Отправить заявку
       </button>
     </div>
 
     <div class="card">
       <h2>📋 Мои заявки</h2>
-      <button class="secondary" id="refreshWallet">
+
+      <button class="secondary" id="refreshWallet" type="button">
         ↻ Обновить
       </button>
+
       <div id="myRequests"></div>
     </div>
   </section>
@@ -1067,16 +1139,15 @@ input[type="range"] {
     <p>Последние 100 игровых раундов</p>
 
     <div class="card">
-      <button class="secondary" id="refreshHistory">
+      <button class="secondary" id="refreshHistory" type="button">
         ↻ Обновить историю
       </button>
+
       <div id="historyList"></div>
     </div>
-  </section>
-
-  <!-- ПРОФИЛЬ -->
+  </section>  <!-- ПРОФИЛЬ -->
   <section class="page" id="profile" hidden>
-    <h1>Мой профиль</h1>
+    <h1>😎 Мой профиль</h1>
 
     <div class="card">
       <div class="center">
@@ -1085,32 +1156,79 @@ input[type="range"] {
         <strong class="gold" id="userRole">Игрок</strong>
       </div>
 
+      <div id="blockStatus" class="notice" hidden></div>
+
       <div class="divider"></div>
+
       <p>ID аккаунта</p>
       <small class="wrap" id="userId"></small>
 
       <div class="divider"></div>
+
       <p>Игровой баланс</p>
       <strong class="gold" id="profileBalance">0 ₽</strong>
 
       <div class="divider"></div>
+
+      <p>Осталось поставить для отыгрыша</p>
+      <strong class="ice" id="wageringStatus">0 ₽</strong>
+      <p class="mt">
+        Для фиксированного промокода необходимо сделать ставок
+        на сумму 75% от бонуса. До выполнения отыгрыша
+        создание заявок на вывод недоступно.
+      </p>
+
+      <div class="divider"></div>
+
+      <h2>🎁 Промокод</h2>
+
+      <input
+        id="promoInput"
+        type="text"
+        maxlength="32"
+        placeholder="Введите промокод"
+        autocapitalize="characters"
+        spellcheck="false">
+
+      <button
+        class="secondary"
+        id="promoBtn"
+        type="button"
+        disabled>
+        Активировать промокод
+      </button>
+
+      <p id="promoStatus" class="mt">
+        Загрузка статуса бонуса…
+      </p>
+
+      <div class="divider"></div>
+
       <p>Стартовый бонус</p>
       <strong class="green">🎁 1 000 ₽</strong>
 
       <div class="divider"></div>
+
       <button
         class="primary"
         id="adminProfileBtn"
+        type="button"
         style="margin-bottom:12px"
         hidden>
         👑 Панель администратора
       </button>
 
-      <button class="secondary" id="refreshProfile">
-        ↻ Обновить баланс
+      <button
+        class="secondary"
+        id="refreshProfile"
+        type="button">
+        ↻ Обновить профиль
       </button>
 
-      <button class="secondary mt" id="logoutBtn">
+      <button
+        class="secondary mt"
+        id="logoutBtn"
+        type="button">
         Выйти из аккаунта
       </button>
     </div>
@@ -1123,7 +1241,7 @@ input[type="range"] {
     <div class="notice">
       <strong>Доступ администратора</strong>
       <br>
-      Управление игровыми заявками и статистикой
+      Управление игроками, заявками и промокодами.
     </div>
 
     <div class="grid2">
@@ -1141,13 +1259,13 @@ input[type="range"] {
 
       <div class="card center">
         <div class="stat-icon">➕</div>
-        <p>Пополнения</p>
+        <p>Пополнения на проверке</p>
         <strong class="green stat-value" id="statDeposits">—</strong>
       </div>
 
       <div class="card center">
         <div class="stat-icon">➖</div>
-        <p>Выводы</p>
+        <p>Выводы на проверке</p>
         <strong class="red stat-value" id="statWithdrawals">—</strong>
       </div>
     </div>
@@ -1162,10 +1280,235 @@ input[type="range"] {
       </strong>
     </div>
 
+    <!-- ПОИСК ИГРОКОВ -->
+    <div class="card">
+      <h2>👥 Игроки</h2>
+      <p>Поиск по никнейму. Выбери игрока для просмотра.</p>
+
+      <input
+        id="playerSearch"
+        type="text"
+        maxlength="100"
+        placeholder="Никнейм игрока"
+        autocomplete="off">
+
+      <button
+        class="secondary"
+        id="searchPlayersBtn"
+        type="button">
+        🔍 Найти игроков
+      </button>
+
+      <div id="playerSearchStatus" class="status">
+        Введи никнейм или покажи список игроков.
+      </div>
+
+      <div id="playerResults"></div>
+
+      <div class="grid2 mt">
+        <button
+          class="secondary"
+          id="playersPrevBtn"
+          type="button"
+          disabled>
+          ← Назад
+        </button>
+
+        <button
+          class="secondary"
+          id="playersNextBtn"
+          type="button"
+          disabled>
+          Далее →
+        </button>
+      </div>
+    </div>
+
+    <!-- ВЫБРАННЫЙ ИГРОК -->
+    <div class="card" id="selectedPlayerCard" hidden>
+      <h2>👤 Выбранный игрок</h2>
+
+      <p>Никнейм</p>
+      <strong class="gold wrap" id="selectedPlayerName"></strong>
+
+      <p class="mt">ID</p>
+      <small class="wrap" id="selectedPlayerId"></small>
+
+      <p class="mt">Баланс</p>
+      <strong id="selectedPlayerBalance"></strong>
+
+      <p class="mt">Статус</p>
+      <strong id="selectedPlayerBlock"></strong>
+
+      <p class="mt">Осталось поставить для отыгрыша</p>
+      <strong id="selectedPlayerWagering"></strong>
+
+      <div class="divider"></div>
+
+      <h3>📊 Статистика</h3>
+      <div id="selectedPlayerStats">
+        <p>Загрузка…</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>💰 Изменить баланс</h3>
+      <p>
+        Положительная сумма начисляется,
+        отрицательная — списывается.
+        Максимум за одно изменение: 1 млрд ₽.
+      </p>
+
+      <input
+        id="adjustAmount"
+        type="number"
+        step="1"
+        min="-1000000000"
+        max="1000000000"
+        placeholder="Например: 50000000 или -50000000">
+
+      <input
+        id="adjustReason"
+        type="text"
+        maxlength="500"
+        placeholder="Причина изменения баланса">
+
+      <button
+        class="secondary"
+        id="adjustBalanceBtn"
+        type="button">
+        Изменить баланс
+      </button>
+
+      <div class="divider"></div>
+
+      <h3>🔒 Блокировка</h3>
+      <p>
+        Укажи причину блокировки или разблокировки.
+        Администраторов заблокировать нельзя.
+      </p>
+
+      <input
+        id="blockReason"
+        type="text"
+        maxlength="500"
+        placeholder="Причина">
+
+      <div class="grid2">
+        <button
+          class="reject"
+          id="blockPlayerBtn"
+          type="button">
+          Заблокировать
+        </button>
+
+        <button
+          class="approve"
+          id="unblockPlayerBtn"
+          type="button">
+          Разблокировать
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>📜 Последние игры</h3>
+      <div id="selectedPlayerGames">
+        <p>Загрузка…</p>
+      </div>
+    </div>
+
+    <!-- СОЗДАНИЕ ПРОМОКОДА -->
+    <div class="card">
+      <h2>🎁 Создать промокод</h2>
+
+      <label class="label" for="adminPromoCode">
+        Код
+      </label>
+
+      <input
+        id="adminPromoCode"
+        type="text"
+        maxlength="32"
+        placeholder="Например: WINTER2026"
+        autocapitalize="characters"
+        spellcheck="false">
+
+      <label class="label" for="adminPromoType">
+        Тип бонуса
+      </label>
+
+      <select id="adminPromoType">
+        <option value="fixed">Фиксированная сумма</option>
+        <option value="percent">Процент к пополнению</option>
+      </select>
+
+      <label class="label" for="adminPromoValue">
+        Значение бонуса
+      </label>
+
+      <input
+        id="adminPromoValue"
+        type="number"
+        min="50000000"
+        max="999000000"
+        step="1"
+        placeholder="Сумма игровых ₽">
+
+      <p id="adminPromoHint">
+        От 50 000 000 до 999 000 000 игровых ₽.
+        Отыгрыш: 75% начисленной суммы.
+      </p>
+
+      <label class="label" for="adminPromoExpiry">
+        Действует до
+      </label>
+
+      <input
+        id="adminPromoExpiry"
+        type="datetime-local">
+
+      <small>
+        Дата и время указываются по часовому поясу
+        твоего устройства.
+      </small>
+
+      <div class="mt"></div>
+
+      <label class="label" for="adminPromoMaxUsers">
+        Максимальное число пользователей
+      </label>
+
+      <input
+        id="adminPromoMaxUsers"
+        type="number"
+        min="1"
+        max="2147483647"
+        step="1"
+        placeholder="Например: 100">
+
+      <button
+        class="primary"
+        id="createPromoBtn"
+        type="button">
+        Создать промокод
+      </button>
+
+      <p class="mt">
+        Каждый игрок может активировать код только один раз.
+        Активация для игроков пока отключена.
+      </p>
+    </div>
+
+    <!-- ЗАЯВКИ -->
     <div class="card">
       <h2>📋 Заявки на проверку</h2>
       <p id="adminCount">Загрузка…</p>
-      <button class="primary" id="refreshAdmin">
+
+      <button
+        class="primary"
+        id="refreshAdmin"
+        type="button">
         ↻ Обновить данные
       </button>
     </div>
@@ -1174,7 +1517,7 @@ input[type="range"] {
   </section>
 
   <div class="footer">
-    LEGA UPGRADE
+    ❄ LEGA UPGRADE ❄
     <br>
     Игровые ₽ не имеют денежной стоимости.
     <br>
@@ -1184,19 +1527,20 @@ input[type="range"] {
 
 <div id="toast" class="toast" hidden></div>
 
-<!-- ОСНОВНОЙ JAVASCRIPT -->
-<script>
+<!-- JAVASCRIPT БУДЕТ В СЛЕДУЮЩИХ ЧАСТЯХ --><script>
 (() => {
   "use strict";
 
   // НАСТРОЙКИ SUPABASE
   const PROJECT_ID = "pfdrauvsxhilnvuwqkae";
+
   const SUPABASE_URL =
     "https://" + PROJECT_ID + ".supabase.co";
+
   const SUPABASE_KEY =
     "sb_publishable_wfPneRJ-HpFUtRzoO05RSA_DfYbK8C8";
 
-  // Не меняй домен без миграции существующих аккаунтов.
+  // Не меняем: от домена зависит вход в существующие аккаунты.
   const AUTH_DOMAIN = "players.example.com";
 
   const BET_LIMIT = 999000000;
@@ -1208,14 +1552,22 @@ input[type="range"] {
   let client = null;
   let currentUser = null;
   let balance = 0;
-  let multiplier = 2;
   let isAdmin = false;
+  let isBlocked = false;
+  let wageringRemaining = 0;
+  let multiplier = 2;
   let spinning = false;
   let rotation = 0;
   let authBusy = false;
   let connected = false;
-  let toastTimer = null;
   let initializing = false;
+  let toastTimer = null;
+
+  let selectedPlayerId = null;
+  let playerPage = 0;
+
+  // Промокоды остаются выключенными до отдельного шага.
+  const PROMO_ACTIVATION_ENABLED = false;
 
   // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
   function money(value) {
@@ -1226,6 +1578,7 @@ input[type="range"] {
   }
 
   function dateText(value) {
+    if (!value) return "—";
     return new Date(value).toLocaleString("ru-RU");
   }
 
@@ -1238,6 +1591,7 @@ input[type="range"] {
     $("toast").hidden = false;
 
     clearTimeout(toastTimer);
+
     toastTimer = setTimeout(() => {
       $("toast").hidden = true;
     }, 4500);
@@ -1258,6 +1612,7 @@ input[type="range"] {
     if (response.error) {
       throw response.error;
     }
+
     return response.data;
   }
 
@@ -1265,6 +1620,7 @@ input[type="range"] {
     if (!client || !connected) {
       throw new Error("Supabase не подключён.");
     }
+
     return client;
   }
 
@@ -1294,7 +1650,7 @@ input[type="range"] {
       error?.code === "email_address_invalid" ||
       (lower.includes("email address") && lower.includes("invalid"))
     ) {
-      return "Supabase отклонил технический адрес регистрации. Проверьте AUTH_DOMAIN.";
+      return "Supabase отклонил технический адрес регистрации.";
     }
 
     if (lower.includes("invalid api key")) {
@@ -1302,7 +1658,7 @@ input[type="range"] {
     }
 
     if (lower.includes("failed to fetch")) {
-      return "Нет соединения с Supabase. Проверьте интернет и адрес проекта.";
+      return "Нет соединения с Supabase. Проверьте интернет.";
     }
 
     if (lower.includes("rate limit") || error?.status === 429) {
@@ -1314,7 +1670,7 @@ input[type="range"] {
     }
 
     if (lower.includes("database error saving new user")) {
-      return "Ошибка создания профиля. Проверьте таблицу profiles и функцию create_profile.";
+      return "Ошибка создания профиля. Проверьте настройки регистрации в Supabase.";
     }
 
     if (lower.includes("password should")) {
@@ -1338,6 +1694,7 @@ input[type="range"] {
 
   function setAuthBusy(value) {
     authBusy = value;
+
     $("loginBtn").disabled = value || !connected;
     $("registerBtn").disabled = value || !connected;
   }
@@ -1365,7 +1722,9 @@ input[type="range"] {
         }
       }
     });
-  }  // ЗАГРУЗКА БИБЛИОТЕКИ SUPABASE
+  }
+
+  // ЗАГРУЗКА БИБЛИОТЕКИ SUPABASE
   function loadSupabaseLibrary() {
     return new Promise((resolve, reject) => {
       if (window.supabase?.createClient) {
@@ -1374,6 +1733,7 @@ input[type="range"] {
       }
 
       const script = document.createElement("script");
+
       script.src =
         "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 
@@ -1404,13 +1764,14 @@ input[type="range"] {
     });
   }
 
-  // ПОДКЛЮЧЕНИЕ SUPABASE
+  // ПОДКЛЮЧЕНИЕ
   async function initialize() {
     if (initializing) return;
 
     initializing = true;
     connected = false;
     $("retryBtn").hidden = true;
+
     setAuthBusy(true);
     authMessage("⏳ Подключение к Supabase…", "gold");
 
@@ -1432,6 +1793,7 @@ input[type="range"] {
       );
 
       const controller = new AbortController();
+
       const timer = setTimeout(() => {
         controller.abort();
       }, 15000);
@@ -1454,6 +1816,7 @@ input[type="range"] {
 
       if (!response.ok) {
         const details = await response.text();
+
         throw new Error(
           "HTTP " + response.status + ": " +
           details.slice(0, 350)
@@ -1529,7 +1892,7 @@ input[type="range"] {
     if (!validNickname(nickname)) {
       authMessage(
         "Никнейм должен содержать от 3 до 24 символов. " +
-        "Разрешены буквы, цифры, точка, дефис и _. ",
+        "Разрешены буквы, цифры, точка, дефис и _.",
         "red"
       );
       return;
@@ -1574,10 +1937,7 @@ input[type="range"] {
         );
       }
 
-      authMessage(
-        "Аккаунт создан. Загружаем профиль…",
-        "green"
-      );
+      authMessage("Аккаунт создан. Загружаем профиль…", "green");
 
       await startApp(data.user);
 
@@ -1672,6 +2032,7 @@ input[type="range"] {
 
     $("authScreen").hidden = true;
     $("app").hidden = false;
+
     $("password").value = "";
     $("password").type = "password";
     $("showPasswordBtn").textContent = "👁 Показать пароль";
@@ -1725,33 +2086,48 @@ input[type="range"] {
     const data = check(
       await db
         .from("profiles")
-        .select("id,balance,is_admin,nickname")
+        .select(
+          "id,balance,is_admin,nickname," +
+          "is_blocked,block_reason,wagering_remaining"
+        )
         .eq("id", currentUser.id)
         .maybeSingle()
     );
 
     if (!data) {
-      throw new Error(
-        "Профиль отсутствует в таблице profiles. " +
-        "Проверьте функцию create_profile."
-      );
+      throw new Error("Профиль отсутствует в таблице profiles.");
     }
 
     balance = Number(data.balance);
     isAdmin = data.is_admin === true;
+    isBlocked = data.is_blocked === true;
+    wageringRemaining = Number(data.wagering_remaining);
 
     $("adminTab").hidden = !isAdmin;
     $("adminProfileBtn").hidden = !isAdmin;
+
     $("userNickname").textContent = data.nickname || "Игрок";
     $("userId").textContent = currentUser.id;
+
     $("userRole").textContent = isAdmin
       ? "👑 Администратор"
       : "Игрок";
 
-    drawBalance();
-  }
+    $("wageringStatus").textContent =
+      money(wageringRemaining) + " ₽";
 
-  // НАВИГАЦИЯ
+    $("blockStatus").hidden = !isBlocked;
+
+    $("blockStatus").textContent = isBlocked
+      ? "🔒 Аккаунт заблокирован. Причина: " +
+        (data.block_reason || "не указана")
+      : "";
+
+    $("promoBtn").disabled =
+      !PROMO_ACTIVATION_ENABLED || isBlocked;
+
+    drawBalance();
+  }  // НАВИГАЦИЯ
   async function openPage(pageName) {
     if (spinning) return;
 
@@ -1784,6 +2160,10 @@ input[type="range"] {
         await loadRequests();
       }
 
+      if (pageName === "profile") {
+        await loadPromoStatus();
+      }
+
       if (pageName === "admin") {
         if (!isAdmin) {
           await openPage("profile");
@@ -1795,7 +2175,9 @@ input[type="range"] {
     } catch (error) {
       notify(errorText(error));
     }
-  }  // ИГРОВОЙ ИНТЕРФЕЙС
+  }
+
+  // ИГРОВОЙ ИНТЕРФЕЙС
   function selectedChance() {
     const value = Number($("chanceInput").value);
 
@@ -1831,11 +2213,11 @@ input[type="range"] {
       return;
     }
 
-    // Сервер тоже округляет множитель до 6 знаков.
     multiplier = Number((90 / chance).toFixed(6));
 
     $("chanceRange").value = chance;
     $("chance").textContent = chance + "%";
+
     $("chanceInfo").textContent =
       "Множитель ×" + multiplier;
 
@@ -1891,6 +2273,14 @@ input[type="range"] {
   // СЕРВЕРНАЯ ИГРА
   async function play() {
     if (spinning) return;
+
+    if (isBlocked) {
+      notify(
+        "Аккаунт заблокирован. " +
+        "Причина указана в профиле."
+      );
+      return;
+    }
 
     const bet = Number($("bet").value);
 
@@ -1948,8 +2338,12 @@ input[type="range"] {
       await wait(duration + 60);
 
       balance = Number(result.balance);
-      drawBalance();
+      wageringRemaining = Number(result.wagering_remaining);
 
+      $("wageringStatus").textContent =
+        money(wageringRemaining) + " ₽";
+
+      drawBalance();
       $("result").hidden = false;
 
       if (result.won) {
@@ -2007,8 +2401,10 @@ input[type="range"] {
     if (!games.length) {
       $("historyList").innerHTML =
         "<p class='mt'>История пока пустая.</p>";
+
       $("recentGames").innerHTML =
         "<p>Сыграйте первый раунд.</p>";
+
       return;
     }
 
@@ -2032,6 +2428,7 @@ input[type="range"] {
               Шанс ${Number(game.chance).toFixed(2)}%
             </small>
           </div>
+
           <div class="list-right">
             <strong class="${color}">
               ${profit > 0 ? "+" : ""}${money(profit)} ₽
@@ -2046,9 +2443,7 @@ input[type="range"] {
 
     $("historyList").innerHTML = rows.join("");
     $("recentGames").innerHTML = rows.slice(0, 5).join("");
-  }
-
-  // ЛИМИТЫ ПОПОЛНЕНИЯ И ВЫВОДА
+  }  // ЛИМИТЫ ПОПОЛНЕНИЯ И ВЫВОДА
   function updateRequestLimit() {
     const withdraw =
       $("requestType").value === "withdraw";
@@ -2058,10 +2453,10 @@ input[type="range"] {
       : DEPOSIT_LIMIT;
 
     $("requestAmount").max = limit;
-    $("requestLimit").textContent =
-      "Максимум: " +
-      limit.toLocaleString("ru-RU") +
-      " ₽";
+
+    $("requestLimit").textContent = withdraw
+      ? "Максимум: 1 000 000 000 ₽ в сутки"
+      : "Максимум: 999 000 000 ₽ на заявку";
 
     document.querySelectorAll(".withdraw-only")
       .forEach(button => {
@@ -2081,6 +2476,14 @@ input[type="range"] {
   async function sendRequest() {
     if ($("requestBtn").disabled) return;
 
+    if (isBlocked) {
+      notify(
+        "Аккаунт заблокирован. " +
+        "Причина указана в профиле."
+      );
+      return;
+    }
+
     const amount = Number($("requestAmount").value);
     const type = $("requestType").value;
 
@@ -2095,12 +2498,20 @@ input[type="range"] {
     }
 
     if (type === "withdraw" && amount > WITHDRAW_LIMIT) {
-      notify("Максимальный вывод 1 000 000 000 ₽");
+      notify("Максимальный вывод 1 000 000 000 ₽ в сутки");
       return;
     }
 
     if (type === "withdraw" && amount > balance) {
       notify("Недостаточно игровых ₽");
+      return;
+    }
+
+    if (type === "withdraw" && wageringRemaining > 0) {
+      notify(
+        "Сначала выполните отыгрыш. Осталось поставить: " +
+        money(wageringRemaining) + " ₽"
+      );
       return;
     }
 
@@ -2110,7 +2521,7 @@ input[type="range"] {
     try {
       const db = requireClient();
 
-      check(
+      const result = check(
         await db.rpc("create_request", {
           p_type: type,
           p_amount: amount
@@ -2119,10 +2530,16 @@ input[type="range"] {
 
       $("requestAmount").value = "";
 
+      const bonusText = result.bonus_percent
+        ? "\nК заявке применён бонус +" +
+          Number(result.bonus_percent) + "%."
+        : "";
+
       notify(
         "✅ Заявка на " +
         money(amount) +
-        " ₽ отправлена Lega_Top1234"
+        " ₽ отправлена Lega_Top1234." +
+        bonusText
       );
 
       try {
@@ -2187,14 +2604,17 @@ input[type="range"] {
                   ? "➕ Пополнение"
                   : "➖ Вывод"}
               </strong>
+
               <small>
                 ${dateText(request.created_at)}
               </small>
             </div>
+
             <div class="list-right">
               <strong>
                 ${money(request.amount)} ₽
               </strong>
+
               <small class="${status[1]}">
                 ${status[0]}
               </small>
@@ -2202,7 +2622,119 @@ input[type="range"] {
           </div>
         `;
       }).join("");
-  }  // СТАТИСТИКА АДМИНИСТРАТОРА
+  }
+
+  // СТАТУС ПРОЦЕНТНОГО БОНУСА
+  async function loadPromoStatus() {
+    const db = requireClient();
+
+    const promo = check(
+      await db.rpc("my_promo_status")
+    );
+
+    if (!promo) {
+      $("promoStatus").textContent =
+        PROMO_ACTIVATION_ENABLED
+          ? "Активного процентного бонуса нет."
+          : "Активация промокодов пока готовится.";
+
+      return;
+    }
+
+    const percent = Number(promo.value);
+
+    if (promo.status === "reserved") {
+      $("promoStatus").textContent =
+        "Бонус +" + percent +
+        "% закреплён за заявкой на пополнение и ожидает её проверки.";
+      return;
+    }
+
+    $("promoStatus").textContent =
+      "Бонус +" + percent +
+      "% будет применён к следующей заявке на пополнение. " +
+      "Действует до: " + dateText(promo.expires_at);
+  }
+
+  // АКТИВАЦИЯ ПРОМОКОДА
+  async function activatePromo() {
+    if (!PROMO_ACTIVATION_ENABLED) {
+      notify("Активация промокодов пока готовится.");
+      return;
+    }
+
+    if (isBlocked) {
+      notify(
+        "Аккаунт заблокирован. " +
+        "Причина указана в профиле."
+      );
+      return;
+    }
+
+    const code = $("promoInput").value.trim().toUpperCase();
+
+    if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+      notify(
+        "Промокод: от 3 до 32 латинских букв, " +
+        "цифр, дефисов или подчёркиваний."
+      );
+      return;
+    }
+
+    $("promoBtn").disabled = true;
+    $("promoBtn").textContent = "Активация…";
+
+    try {
+      const db = requireClient();
+
+      const result = check(
+        await db.rpc("activate_promo", {
+          p_code: code
+        })
+      );
+
+      $("promoInput").value = "";
+
+      if (result.type === "fixed") {
+        notify(
+          "✅ Начислено " + money(result.value) +
+          " ₽. Отыгрыш: 75% от бонуса."
+        );
+      } else {
+        notify(
+          "✅ Бонус +" + Number(result.value) +
+          "% сохранён для следующего пополнения."
+        );
+      }
+
+      try {
+        await loadProfile();
+        await loadPromoStatus();
+      } catch (error) {
+        notify(
+          "Промокод активирован. " +
+          "Обновите профиль для просмотра результата."
+        );
+      }
+    } catch (error) {
+      notify(
+        errorText(error) +
+        "\nЕсли соединение прервалось, " +
+        "проверьте баланс и статус бонуса перед повтором."
+      );
+
+      try {
+        await loadProfile();
+        await loadPromoStatus();
+      } catch (refreshError) {
+        console.error(refreshError);
+      }
+    } finally {
+      $("promoBtn").textContent = "Активировать промокод";
+      $("promoBtn").disabled =
+        !PROMO_ACTIVATION_ENABLED || isBlocked;
+    }
+  }  // ОБЩАЯ СТАТИСТИКА АДМИНИСТРАТОРА
   async function loadAdminStats() {
     if (!isAdmin) return;
 
@@ -2214,29 +2746,49 @@ input[type="range"] {
 
     $("statUsers").textContent =
       Number(stats.users).toLocaleString("ru-RU");
+
     $("statGames").textContent =
       Number(stats.games).toLocaleString("ru-RU");
+
     $("statDeposits").textContent =
       Number(stats.deposits).toLocaleString("ru-RU");
+
     $("statWithdrawals").textContent =
       Number(stats.withdrawals).toLocaleString("ru-RU");
+
     $("statBalance").textContent =
       money(stats.total_balance) + " ₽";
   }
 
-  // АДМИН-ПАНЕЛЬ
+  // ЗАГРУЗКА АДМИН-ПАНЕЛИ
   async function loadAdmin() {
     if (!isAdmin) {
       throw new Error("Нет прав администратора.");
     }
 
-    try {
-      await loadAdminStats();
-    } catch (error) {
-      console.warn(error);
+    const results = await Promise.allSettled([
+      loadAdminStats(),
+      loadAdminRequests(),
+      searchPlayers()
+    ]);
+
+    const failed = results.find(
+      result => result.status === "rejected"
+    );
+
+    if (failed) {
+      console.error(failed.reason);
       notify(
-        "Статистика недоступна. Проверьте функцию admin_stats."
+        "Не все данные админ-панели загружены: " +
+        errorText(failed.reason)
       );
+    }
+  }
+
+  // СПИСОК ЗАЯВОК
+  async function loadAdminRequests() {
+    if (!isAdmin) {
+      throw new Error("Нет прав администратора.");
     }
 
     const db = requireClient();
@@ -2302,6 +2854,7 @@ input[type="range"] {
           <div class="grid2">
             <button
               class="approve"
+              type="button"
               data-request-id="${safeText(request.id)}"
               data-decision="approve">
               ✓ Одобрить
@@ -2309,6 +2862,7 @@ input[type="range"] {
 
             <button
               class="reject"
+              type="button"
               data-request-id="${safeText(request.id)}"
               data-decision="reject">
               ✕ Отклонить
@@ -2318,9 +2872,11 @@ input[type="range"] {
       `).join("");
   }
 
-  // ОБРАБОТКА ЗАЯВОК
+  // ОБРАБОТКА ЗАЯВКИ
   async function processRequest(id, approve) {
-    if (!isAdmin) return;
+    if (!isAdmin) {
+      throw new Error("Нет прав администратора.");
+    }
 
     const question = approve
       ? "Одобрить эту заявку?"
@@ -2343,8 +2899,529 @@ input[type="range"] {
         : "❌ Заявка отклонена"
     );
 
-    await loadProfile();
-    await loadAdmin();
+    try {
+      await loadProfile();
+
+      await Promise.all([
+        loadAdminStats(),
+        loadAdminRequests()
+      ]);
+    } catch (error) {
+      notify(
+        "Заявка обработана. " +
+        "Обновите данные админ-панели."
+      );
+    }
+  }  // ПОИСК ИГРОКОВ
+  const PLAYER_PAGE_SIZE = 20;
+
+  async function searchPlayers() {
+    if (!isAdmin) {
+      throw new Error("Нет прав администратора.");
+    }
+
+    const db = requireClient();
+    const search = $("playerSearch").value.trim();
+
+    let query = db
+      .from("profiles")
+      .select(
+        "id,nickname,balance,is_admin,is_blocked," +
+        "block_reason,wagering_remaining"
+      )
+      .order("nickname", { ascending: true })
+      .order("id", { ascending: true });
+
+    if (search) {
+      // Символы шаблона не используются как специальные.
+      const escaped = search.replace(/[\\%_]/g, "\\$&");
+      query = query.ilike("nickname", "%" + escaped + "%");
+    }
+
+    const start = playerPage * PLAYER_PAGE_SIZE;
+
+    const players = check(
+      await query.range(start, start + PLAYER_PAGE_SIZE)
+    );
+
+    const hasNext = players.length > PLAYER_PAGE_SIZE;
+    const visiblePlayers = players.slice(0, PLAYER_PAGE_SIZE);
+
+    $("playersPrevBtn").disabled = playerPage === 0;
+    $("playersNextBtn").disabled = !hasNext;
+
+    $("playerSearchStatus").textContent =
+      "Страница " + (playerPage + 1) +
+      ". Показано игроков: " + visiblePlayers.length;
+
+    if (!visiblePlayers.length) {
+      $("playerResults").innerHTML =
+        "<p>Игроки не найдены.</p>";
+      return;
+    }
+
+    $("playerResults").innerHTML = visiblePlayers.map(player => `
+      <div class="list-row">
+        <div>
+          <strong>${safeText(player.nickname || "Игрок")}</strong>
+          <small>${safeText(player.id)}</small>
+          <small>
+            ${player.is_admin ? "👑 Администратор" : "Игрок"}
+            ${player.is_blocked ? " · 🔒 Заблокирован" : ""}
+          </small>
+        </div>
+
+        <div class="list-right">
+          <strong>${money(player.balance)} ₽</strong>
+          <button
+            class="secondary mt"
+            type="button"
+            data-player-id="${safeText(player.id)}">
+            Открыть
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ЗАГРУЗКА ВЫБРАННОГО ИГРОКА
+  async function loadSelectedPlayer(id) {
+    if (!isAdmin) {
+      throw new Error("Нет прав администратора.");
+    }
+
+    const db = requireClient();
+
+    const player = check(
+      await db
+        .from("profiles")
+        .select(
+          "id,nickname,balance,is_admin,is_blocked," +
+          "block_reason,wagering_remaining"
+        )
+        .eq("id", id)
+        .maybeSingle()
+    );
+
+    if (!player) {
+      throw new Error("Игрок не найден.");
+    }
+
+    selectedPlayerId = player.id;
+    $("selectedPlayerCard").hidden = false;
+
+    $("selectedPlayerName").textContent =
+      player.nickname || "Игрок";
+
+    $("selectedPlayerId").textContent = player.id;
+
+    $("selectedPlayerBalance").textContent =
+      money(player.balance) + " ₽";
+
+    $("selectedPlayerWagering").textContent =
+      money(player.wagering_remaining) + " ₽";
+
+    $("selectedPlayerBlock").textContent =
+      player.is_blocked
+        ? "🔒 Заблокирован. Причина: " +
+          (player.block_reason || "не указана")
+        : "✅ Не заблокирован";
+
+    $("blockPlayerBtn").disabled =
+      player.is_admin || player.is_blocked;
+
+    $("unblockPlayerBtn").disabled =
+      player.is_admin || !player.is_blocked;
+
+    $("selectedPlayerStats").textContent = "Загрузка…";
+    $("selectedPlayerGames").textContent = "Загрузка…";
+
+    const results = await Promise.allSettled([
+      loadSelectedPlayerStats(id),
+      loadSelectedPlayerGames(id)
+    ]);
+
+    if (selectedPlayerId !== id) return;
+
+    if (results[0].status === "rejected") {
+      $("selectedPlayerStats").textContent =
+        "Не удалось загрузить статистику: " +
+        errorText(results[0].reason);
+    }
+
+    if (results[1].status === "rejected") {
+      $("selectedPlayerGames").textContent =
+        "Не удалось загрузить игры: " +
+        errorText(results[1].reason);
+    }
+  }
+
+  async function loadSelectedPlayerStats(id) {
+    const db = requireClient();
+
+    const stats = check(
+      await db.rpc("admin_player_stats", {
+        p_user_id: id
+      })
+    );
+
+    if (selectedPlayerId !== id) return;
+
+    $("selectedPlayerStats").innerHTML = `
+      <div class="list-row">
+        <div>Игр</div>
+        <strong>${Number(stats.games).toLocaleString("ru-RU")}</strong>
+      </div>
+
+      <div class="list-row">
+        <div>Побед / проигрышей</div>
+        <strong>
+          ${Number(stats.wins).toLocaleString("ru-RU")} /
+          ${Number(stats.losses).toLocaleString("ru-RU")}
+        </strong>
+      </div>
+
+      <div class="list-row">
+        <div>Всего ставок</div>
+        <strong>${money(stats.total_bets)} ₽</strong>
+      </div>
+
+      <div class="list-row">
+        <div>Всего начислено за победы</div>
+        <strong>${money(stats.total_payouts)} ₽</strong>
+      </div>
+    `;
+  }
+
+  async function loadSelectedPlayerGames(id) {
+    const db = requireClient();
+
+    const games = check(
+      await db
+        .from("games")
+        .select("bet,multiplier,chance,won,payout,created_at")
+        .eq("user_id", id)
+        .order("created_at", { ascending: false })
+        .limit(100)
+    );
+
+    if (selectedPlayerId !== id) return;
+
+    if (!games.length) {
+      $("selectedPlayerGames").innerHTML =
+        "<p>У игрока пока нет игр.</p>";
+      return;
+    }
+
+    $("selectedPlayerGames").innerHTML =
+      "<p>Последние 100 игр</p>" +
+      games.map(game => {
+        const profit =
+          Number(game.payout) - Number(game.bet);
+
+        return `
+          <div class="list-row">
+            <div>
+              <strong>
+                ${money(game.bet)} ₽ ×${Number(game.multiplier)}
+              </strong>
+              <small>${dateText(game.created_at)}</small>
+              <small>Шанс ${Number(game.chance).toFixed(2)}%</small>
+            </div>
+
+            <div class="list-right">
+              <strong class="${game.won ? "green" : "red"}">
+                ${profit > 0 ? "+" : ""}${money(profit)} ₽
+              </strong>
+              <small>${game.won ? "Победа" : "Проигрыш"}</small>
+            </div>
+          </div>
+        `;
+      }).join("");
+  }
+
+  // ИЗМЕНЕНИЕ БАЛАНСА
+  async function adjustPlayerBalance() {
+    if (!isAdmin || !selectedPlayerId) {
+      throw new Error("Сначала выберите игрока.");
+    }
+
+    const id = selectedPlayerId;
+    const amount = Number($("adjustAmount").value);
+    const reason = $("adjustReason").value.trim();
+
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount === 0 ||
+      Math.abs(amount) > 1000000000
+    ) {
+      notify("Укажите целую ненулевую сумму до 1 млрд ₽.");
+      return;
+    }
+
+    if (reason.length < 3 || reason.length > 500) {
+      notify("Причина должна содержать от 3 до 500 символов.");
+      return;
+    }
+
+    const action = amount > 0 ? "Начислить" : "Списать";
+
+    if (!window.confirm(
+      action + " " + money(Math.abs(amount)) + " ₽ игроку?"
+    )) {
+      return;
+    }
+
+    const button = $("adjustBalanceBtn");
+    button.disabled = true;
+
+    try {
+      const db = requireClient();
+
+      check(
+        await db.rpc("admin_adjust_balance", {
+          p_user_id: id,
+          p_amount: amount,
+          p_reason: reason
+        })
+      );
+
+      $("adjustAmount").value = "";
+      $("adjustReason").value = "";
+
+      notify("✅ Баланс изменён.");
+
+      try {
+        await loadProfile();
+        await searchPlayers();
+
+        if (selectedPlayerId === id) {
+          await loadSelectedPlayer(id);
+        }
+
+        await loadAdminStats();
+      } catch (error) {
+        notify("Баланс изменён. Обновите данные панели.");
+      }
+    } catch (error) {
+      notify(
+        errorText(error) +
+        "\nЕсли соединение прервалось, проверьте баланс перед повтором."
+      );
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // БЛОКИРОВКА И РАЗБЛОКИРОВКА
+  async function setPlayerBlock(blocked) {
+    if (!isAdmin || !selectedPlayerId) {
+      throw new Error("Сначала выберите игрока.");
+    }
+
+    const id = selectedPlayerId;
+    const reason = $("blockReason").value.trim();
+
+    if (reason.length < 3 || reason.length > 500) {
+      notify("Причина должна содержать от 3 до 500 символов.");
+      return;
+    }
+
+    const question = blocked
+      ? "Заблокировать этого игрока?"
+      : "Разблокировать этого игрока?";
+
+    if (!window.confirm(question)) return;
+
+    $("blockPlayerBtn").disabled = true;
+    $("unblockPlayerBtn").disabled = true;
+
+    try {
+      const db = requireClient();
+
+      check(
+        await db.rpc("admin_set_block", {
+          p_user_id: id,
+          p_blocked: blocked,
+          p_reason: reason
+        })
+      );
+
+      $("blockReason").value = "";
+
+      notify(
+        blocked
+          ? "🔒 Игрок заблокирован."
+          : "✅ Игрок разблокирован."
+      );
+    } catch (error) {
+      notify(
+        errorText(error) +
+        "\nОбновите данные игрока перед повтором."
+      );
+    } finally {
+      try {
+        await searchPlayers();
+
+        if (selectedPlayerId === id) {
+          await loadSelectedPlayer(id);
+        }
+      } catch (error) {
+        notify("Не удалось обновить данные игрока.");
+      }
+    }
+  }
+
+  // ТИП ПРОМОКОДА
+  function updateAdminPromoType() {
+    const fixed = $("adminPromoType").value === "fixed";
+    const input = $("adminPromoValue");
+
+    input.min = fixed ? "50000000" : "5";
+    input.max = fixed ? "999000000" : "90";
+
+    input.placeholder = fixed
+      ? "Сумма игровых ₽"
+      : "Процент от 5 до 90";
+
+    input.value = "";
+
+    $("adminPromoHint").textContent = fixed
+      ? "От 50 000 000 до 999 000 000 игровых ₽. " +
+        "Отыгрыш: 75% начисленной суммы."
+      : "От +5% до +90% к следующему пополнению. " +
+        "Для этого бонуса отыгрыш не требуется.";
+  }
+
+  // СОЗДАНИЕ ПРОМОКОДА
+  async function createPromo() {
+    if (!isAdmin) {
+      throw new Error("Нет прав администратора.");
+    }
+
+    const code = $("adminPromoCode").value.trim().toUpperCase();
+    const type = $("adminPromoType").value;
+    const value = Number($("adminPromoValue").value);
+    const expiryValue = $("adminPromoExpiry").value;
+    const maxUsers = Number($("adminPromoMaxUsers").value);
+
+    if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+      notify(
+        "Код: от 3 до 32 латинских букв, цифр, " +
+        "дефисов или подчёркиваний."
+      );
+      return;
+    }
+
+    if (!Number.isSafeInteger(value)) {
+      notify("Значение бонуса должно быть целым числом.");
+      return;
+    }
+
+    if (
+      type === "fixed" &&
+      (value < 50000000 || value > 999000000)
+    ) {
+      notify("Фиксированный бонус: от 50 млн до 999 млн ₽.");
+      return;
+    }
+
+    if (
+      type === "percent" &&
+      (value < 5 || value > 90)
+    ) {
+      notify("Процентный бонус: от 5% до 90%.");
+      return;
+    }
+
+    const expiry = new Date(expiryValue);
+
+    if (
+      !expiryValue ||
+      Number.isNaN(expiry.getTime()) ||
+      expiry.getTime() <= Date.now()
+    ) {
+      notify("Укажите будущую дату окончания.");
+      return;
+    }
+
+    if (
+      !Number.isSafeInteger(maxUsers) ||
+      maxUsers < 1 ||
+      maxUsers > 2147483647
+    ) {
+      notify("Укажите корректное число пользователей.");
+      return;
+    }
+
+    if (!window.confirm(
+      "Создать промокод " + code + "?"
+    )) {
+      return;
+    }
+
+    const button = $("createPromoBtn");
+    button.disabled = true;
+    button.textContent = "Создание…";
+
+    try {
+      const db = requireClient();
+
+      check(
+        await db.rpc("admin_create_promo", {
+          p_code: code,
+          p_type: type,
+          p_value: value,
+          p_expires_at: expiry.toISOString(),
+          p_max_users: maxUsers
+        })
+      );
+
+      $("adminPromoCode").value = "";
+      $("adminPromoValue").value = "";
+      $("adminPromoExpiry").value = "";
+      $("adminPromoMaxUsers").value = "";
+
+      notify("✅ Промокод " + code + " создан.");
+    } catch (error) {
+      notify(
+        errorText(error) +
+        "\nЕсли соединение прервалось, проверьте код перед повтором."
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Создать промокод";
+    }
+  }
+
+  // СНЕГ
+  function createSnow() {
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const container = $("snow");
+    const symbols = ["❄", "❅", "❆"];
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < 24; i++) {
+      const flake = document.createElement("span");
+
+      flake.className = "snowflake";
+      flake.textContent = symbols[i % symbols.length];
+      flake.style.left = Math.random() * 100 + "%";
+      flake.style.fontSize = (10 + Math.random() * 13) + "px";
+      flake.style.animationDuration = (7 + Math.random() * 9) + "s";
+      flake.style.animationDelay = (-Math.random() * 16) + "s";
+      flake.style.opacity = String(0.3 + Math.random() * 0.5);
+
+      fragment.appendChild(flake);
+    }
+
+    container.appendChild(fragment);
   }
 
   // ПОДКЛЮЧЕНИЕ КНОПОК
@@ -2360,48 +3437,68 @@ input[type="range"] {
     const visible = input.type === "text";
 
     input.type = visible ? "password" : "text";
+
     $("showPasswordBtn").textContent = visible
       ? "👁 Показать пароль"
       : "🙈 Скрыть пароль";
   });
 
-  bindButton("retryBtn", () => {
-    location.reload();
-  });
-
+  bindButton("retryBtn", () => location.reload());
   bindButton("logoutBtn", logout);
-
-  bindButton("plusBtn", () => {
-    return openPage("wallet");
-  });
-
-  bindButton("adminProfileBtn", () => {
-    return openPage("admin");
-  });
-
+  bindButton("plusBtn", () => openPage("wallet"));
+  bindButton("adminProfileBtn", () => openPage("admin"));
   bindButton("playBtn", play);
   bindButton("requestBtn", sendRequest);
   bindButton("refreshWallet", refreshWallet);
   bindButton("refreshHistory", loadHistory);
   bindButton("refreshAdmin", loadAdmin);
+  bindButton("promoBtn", activatePromo);
 
   bindButton("refreshProfile", async () => {
     await loadProfile();
-    notify("✅ Баланс обновлён");
+    await loadPromoStatus();
+    notify("✅ Профиль обновлён");
   });
 
   bindButton("maxRequestBtn", () => {
     const type = $("requestType").value;
 
+    $("requestAmount").value = type === "withdraw"
+      ? Math.min(Math.floor(balance), WITHDRAW_LIMIT)
+      : DEPOSIT_LIMIT;
+
     if (type === "withdraw") {
-      $("requestAmount").value = Math.min(
-        Math.floor(balance),
-        WITHDRAW_LIMIT
+      notify(
+        "Указана сумма без учёта уже использованного " +
+        "суточного лимита. Сервер проверит остаток."
       );
-    } else {
-      $("requestAmount").value = DEPOSIT_LIMIT;
     }
   });
+
+  bindButton("searchPlayersBtn", async () => {
+    playerPage = 0;
+    await searchPlayers();
+  });
+
+  bindButton("playersPrevBtn", async () => {
+    if (playerPage > 0) playerPage--;
+    await searchPlayers();
+  });
+
+  bindButton("playersNextBtn", async () => {
+    playerPage++;
+    await searchPlayers();
+  });
+
+  bindButton("adjustBalanceBtn", adjustPlayerBalance);
+  bindButton("blockPlayerBtn", () => setPlayerBlock(true));
+  bindButton("unblockPlayerBtn", () => setPlayerBlock(false));
+  bindButton("createPromoBtn", createPromo);
+
+  $("adminPromoType").addEventListener(
+    "change",
+    updateAdminPromoType
+  );
 
   $("tabs").addEventListener("click", event => {
     const button = event.target.closest("[data-page]");
@@ -2444,13 +3541,31 @@ input[type="range"] {
     $("requestAmount").value = button.dataset.amount;
   });
 
+  $("playerResults").addEventListener("click", async event => {
+    const button = event.target.closest("[data-player-id]");
+    if (!button || button.disabled) return;
+
+    button.disabled = true;
+
+    try {
+      await loadSelectedPlayer(button.dataset.playerId);
+      $("selectedPlayerCard").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    } catch (error) {
+      notify(errorText(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("adminRequests").addEventListener("click", async event => {
     const button = event.target.closest("[data-request-id]");
     if (!button || button.disabled) return;
 
-    const buttons = button
-      .closest(".card")
-      .querySelectorAll("button");
+    const card = button.closest(".card");
+    const buttons = card.querySelectorAll("button");
 
     buttons.forEach(item => {
       item.disabled = true;
@@ -2462,7 +3577,10 @@ input[type="range"] {
         button.dataset.decision === "approve"
       );
     } catch (error) {
-      notify(errorText(error));
+      notify(
+        errorText(error) +
+        "\nОбновите список заявок перед повтором."
+      );
     } finally {
       buttons.forEach(item => {
         item.disabled = false;
@@ -2471,6 +3589,7 @@ input[type="range"] {
   });
 
   // ЗАПУСК ПРИЛОЖЕНИЯ
+  createSnow();
   updateGame();
   updateRequestLimit();
   initialize();
