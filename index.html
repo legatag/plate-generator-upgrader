@@ -2424,8 +2424,22 @@ input[type="range"] {
             <small>
               ${dateText(game.created_at)}
             </small>
+                       <small>
+              Шанс: ${Number(game.chance).toFixed(2)}%
+            </small>
             <small>
-              Шанс ${Number(game.chance).toFixed(2)}%
+              Выпало: ${Number(game.roll).toFixed(4)}
+            </small>
+            <small class="wrap">
+              ID игры: ${safeText(game.id)}
+            </small>
+            <small>
+              Проверка результата:
+              ${
+                (Number(game.roll) < Number(game.chance)) === game.won
+                  ? "✅ Совпадает"
+                  : "⚠️ Не совпадает"
+              }
             </small>
           </div>
 
