@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGA — тест Provably Fair</title>
+<style>
+  body {
+    max-width: 760px;
+    margin: 24px auto;
+    padding: 16px;
+    background: #10131a;
+    color: #f4f5fa;
+    font: 16px Arial, sans-serif;
+  }
+  .card {
+    padding: 18px;
+    margin: 14px 0;
+    border: 1px solid #394253;
+    border-radius: 16px;
+    background: #191e28;
+  }
+  input, button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0 12px;
+    border-radius: 10px;
+    font: inherit;
+  }
+  input {
+    border: 1px solid #394253;
+    background: #0d1118;
+    color: white;
+  }
+  button {
+    border: 0;
+    background: #f5bd50;
+    color: #211900;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+  .secondary {
+    border: 1px solid #465165;
+    background: #262e3b;
+    color: white;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  pre {
+    padding: 14px;
+    border-radius: 10px;
+    background: #0d1118;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  small, .muted {
+    color: #a9b4c7;
+    line-height: 1.5;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<h1>Provably Fair — тест</h1>
+
+<p class="muted">
+  Это тестовая страница. Она использует только тестовый проект
+  Supabase и его тестовый баланс.
+</p>
+
+<section class="card">
+  <label>
+    URL тестового проекта
+    <input id="projectUrl" placeholder="https://PROJECT_ID.supabase.co">
+  </label>
+
+  <label>
+    Publishable key или anon key тестового проекта
+    <input id="publicKey" autocomplete="off">
+  </label>
+
+  <label>
+    Email тестового пользователя
+    <input id="email" type="email" autocomplete="username">
+  </label>
+
+  <label>
+    Пароль тестового пользователя
+    <input id="password" type="password" autocomplete="current-password">
+  </label>
+
+  <button id="connectBtn" type="button">
+    Подключиться к тестовому проекту
+  </button>
+
+  <button id="logoutBtn" class="secondary" type="button" hidden>
+    Выйти
+  </button>
+
+  <pre id="connectionStatus">Не подключено.</pre>
+</section>
+
+<section class="card" id="gamePanel" hidden>
+  <h2>Тестовая попытка</h2>
+
+  <p class="muted">
+    Сначала нажми «Подготовить»: сервер покажет хеш до ставки.
+    После этого можно отправить тестовую ставку и завершить игру.
+  </p>
+
+  <label>
+    Тестовая ставка
+    <input id="betInput" type="number" min="1" step="1" value="100">
+  </label>
+
+  <label>
+    Шанс, от 1 до 75
+    <input id="chanceInput" type="number" min="1" max="75" step="1" value="45">
+  </label>
+
+  <label>
+    Client Seed — можно изменить до отправки ставки
+    <input id="clientSeedInput" maxlength="64">
+  </label>
+
+  <div class="grid">
+    <button id="prepareBtn" type="button">1. Подготовить</button>
+    <button id="submitBtn" type="button" disabled>2. Зафиксировать ставку</button>
+  </div>
+
+  <div class="grid">
+    <button id="settleBtn" type="button" disabled>3. Завершить игру</button>
+    <button id="cancelBtn" class="secondary" type="button" disabled>
+      Отменить до ставки
+    </button>
+  </div>
+
+  <button id="refreshBtn" class="secondary" type="button">
+    Обновить активную попытку и журнал
+  </button>
+
+  <h3>Активная попытка</h3>
+  <pre id="activeInfo">Активной попытки пока нет.</pre>
+
+  <h3>Ответ сервера и локальная проверка</h3>
+  <pre id="resultInfo">Здесь появятся результат и проверка.</pre>
+
+  <h3>Последние попытки</h3>
+  <pre id="historyInfo">Журнал ещё не загружен.</pre>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let db = null;
+let currentUser = null;
+let activeAttempt = null;
+let busy = false;
+
+function setText(id, text) {
+  $(id).textContent = String(text ?? "");
+}
+
+function check(response) {
+  if (response.error) {
+    throw response.error;
+  }
+  return response.data;
+}
+
+function hexToBytes(hex) {
+  if (!/^[0-9a-f]{64}$/i.test(hex)) {
+    throw new Error("Server Seed должен содержать 64 hex-символа.");
+  }
+
+  const bytes = new Uint8Array(hex.length / 2);
+
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+
+  return bytes;
+}
+
+function bytesToHex(buffer) {
+  return Array.from(new Uint8Array(buffer))
+    .map(value => value.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function makeClientSeed() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return bytesToHex(bytes);
+}
+
+async function verifyAttempt(item) {
+  if (!item.server_seed) {
+    return "Server Seed пока не раскрыт.";
+  }
+
+  try {
+    const seedBytes = hexToBytes(item.server_seed);
+
+    const calculatedHash = bytesToHex(
+      await crypto.subtle.digest("SHA-256", seedBytes)
+    );
+
+    const hashMatches =
+      calculatedHash.toLowerCase() ===
+      String(item.server_seed_hash || "").toLowerCase();
+
+    let lines = [
+      "SHA-256 хеш: " + (hashMatches ? "совпадает ✅" : "НЕ совпадает ❌")
+    ];
+
+    if (
+      item.status === "completed" &&
+      item.client_seed != null &&
+      item.chance != null
+    ) {
+      const key = await crypto.subtle.importKey(
+        "raw",
+        seedBytes,
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+
+      const message =
+        String(item.client_seed) + ":" + String(item.nonce);
+
+      const calculatedHmac = bytesToHex(
+        await crypto.subtle.sign(
+          "HMAC",
+          key,
+          new TextEncoder().encode(message)
+        )
+      );
+
+      const n = BigInt("0x" + calculatedHmac.slice(0, 13));
+      const denominator = 1n << 52n;
+      const chance = BigInt(item.chance);
+      const calculatedWon = n * 100n < chance * denominator;
+
+      const hmacMatches =
+        calculatedHmac.toLowerCase() ===
+        String(item.hmac_hex || "").toLowerCase();
+
+      const numberMatches =
+        n.toString() === String(item.n);
+
+      const resultMatches =
+        calculatedWon === Boolean(item.won);
+
+      const roll =
+        Number(n) * 100 / Number(denominator);
+
+      lines.push(
+        "HMAC: " + (hmacMatches ? "совпадает ✅" : "НЕ совпадает ❌"),
+        "N: " + (numberMatches ? "совпадает ✅" : "НЕ совпадает ❌"),
+        "Выпало: " + roll.toFixed(10),
+        "Исход: " + (calculatedWon ? "победа" : "проигрыш"),
+        "Проверка исхода: " +
+          (resultMatches ? "совпадает ✅" : "НЕ совпадает ❌")
+      );
+    }
+
+    return lines.join("\n");
+  } catch (error) {
+    return "Не удалось проверить: " + error.message;
+  }
+}
+
+function updateButtons() {
+  const status = activeAttempt?.status || null;
+
+  $("prepareBtn").disabled = busy || Boolean(status);
+  $("submitBtn").disabled = busy || status !== "prepared";
+  $("settleBtn").disabled = busy || status !== "submitted";
+  $("cancelBtn").disabled = busy || status !== "prepared";
+
+  $("refreshBtn").disabled = busy;
+}
+
+function setBusy(value) {
+  busy = value;
+  updateButtons();
+}
+
+function showActive() {
+  if (!activeAttempt) {
+    setText("activeInfo", "Активной попытки нет.");
+    updateButtons();
+    return;
+  }
+
+  const a = activeAttempt;
+
+  setText(
+    "activeInfo",
+    "ID: " + a.attempt_id +
+    "\nNonce: " + a.nonce +
+    "\nСтатус: " + a.status +
+    "\nХеш Server Seed: " + a.server_seed_hash +
+    (a.client_seed ? "\nClient Seed: " + a.client_seed : "") +
+    (a.chance ? "\nШанс: " + a.chance + "%" : "") +
+    (a.bet ? "\nСтавка: " + a.bet + " ₽" : "") +
+    "\n\nСекретный Seed до завершения не показывается."
+  );
+
+  updateButtons();
+}
+
+async function loadActive() {
+  const data = check(
+    await db.rpc("fair_get_active_attempt")
+  );
+
+  activeAttempt = data || null;
+  showActive();
+}
+
+async function loadHistory() {
+  const attempts = check(
+    await db.rpc("fair_my_attempts")
+  );
+
+  if (!attempts || !attempts.length) {
+    setText("historyInfo", "Попыток пока нет.");
+    return;
+  }
+
+  const output = [];
+
+  for (const item of attempts) {
+    output.push(
+      "Nonce " + item.nonce +
+      " · " + item.status +
+      " · " + item.attempt_id
+    );
+
+    output.push("Хеш: " + item.server_seed_hash);
+
+    if (item.server_seed) {
+      output.push(await verifyAttempt(item));
+    } else {
+      output.push("Server Seed ещё скрыт.");
+    }
+
+    output.push("");
+  }
+
+  setText("historyInfo", output.join("\n"));
+}
+
+async function refreshData() {
+  await loadActive();
+  await loadHistory();
+}
+
+async function connect() {
+  const url = $("projectUrl").value.trim().replace(/\/+$/, "");
+  const key = $("publicKey").value.trim();
+
+  if (!url.startsWith("https://") || !key) {
+    throw new Error("Введи URL и публичный ключ тестового проекта.");
+  }
+
+  if (!window.supabase?.createClient) {
+    throw new Error("Не загрузилась библиотека Supabase.");
+  }
+
+  db = window.supabase.createClient(url, key, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false
+    }
+  });
+
+  let user = check(await db.auth.getUser()).user;
+
+  if (!user) {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!email || !password) {
+      throw new Error("Введи email и пароль тестового пользователя.");
+    }
+
+    const response = check(
+      await db.auth.signInWithPassword({ email, password })
+    );
+
+    user = response.user;
+  }
+
+  if (!user) {
+    throw new Error("Не удалось войти тестовым пользователем.");
+  }
+
+  currentUser = user;
+
+  $("gamePanel").hidden = false;
+  $("logoutBtn").hidden = false;
+  $("password").value = "";
+
+  if (!$("clientSeedInput").value) {
+    $("clientSeedInput").value = makeClientSeed();
+  }
+
+  setText(
+    "connectionStatus",
+    "Подключено к тестовому проекту.\nUser ID: " + currentUser.id
+  );
+
+  await refreshData();
+}
+
+async function prepareAttempt() {
+  const data = check(
+    await db.rpc("fair_prepare_attempt")
+  );
+
+  activeAttempt = data;
+  showActive();
+
+  // Локально сохраняем выданную до ставки фиксацию.
+  try {
+    localStorage.setItem(
+      "fair-commit-" + data.attempt_id,
+      JSON.stringify({
+        attempt_id: data.attempt_id,
+        nonce: data.nonce,
+        server_seed_hash: data.server_seed_hash,
+        saved_at: new Date().toISOString()
+      })
+    );
+  } catch (error) {
+    console.warn("Не удалось сохранить фиксацию в браузере.", error);
+  }
+
+  setText(
+    "resultInfo",
+    "Хеш показан до ставки. Скопируй его или сохрани.\n" +
+    "Nonce: " + data.nonce +
+    "\nХеш: " + data.server_seed_hash
+  );
+
+  await loadHistory();
+}
+
+async function submitBet() {
+  if (!activeAttempt || activeAttempt.status !== "prepared") {
+    throw new Error("Нет подготовленной попытки.");
+  }
+
+  const bet = Number($("betInput").value);
+  const chance = Number($("chanceInput").value);
+  const clientSeed = $("clientSeedInput").value.trim();
+
+  if (!Number.isSafeInteger(bet) || bet < 1) {
+    throw new Error("Ставка должна быть целым числом больше нуля.");
+  }
+
+  if (!Number.isInteger(chance) || chance < 1 || chance > 75) {
+    throw new Error("Шанс должен быть целым числом от 1 до 75.");
+  }
+
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(clientSeed)) {
+    throw new Error(
+      "Client Seed: 1–64 латинских букв, цифр, дефисов или подчёркиваний."
+    );
+  }
+
+  const data = check(
+    await db.rpc("fair_test_submit", {
+      p_attempt_id: activeAttempt.attempt_id,
+      p_client_seed: clientSeed,
+      p_chance: chance,
+      p_bet: bet
+    })
+  );
+
+  activeAttempt = data;
+  showActive();
+
+  setText(
+    "resultInfo",
+    "Параметры сохранены, тестовая ставка зарезервирована.\n" +
+    "Баланс теста: " + data.balance + " ₽\n" +
+    "Хеш: " + data.server_seed_hash +
+    "\nServer Seed пока не раскрыт."
+  );
+
+  await loadHistory();
+}
+
+async function settleAttempt() {
+  if (!activeAttempt || activeAttempt.status !== "submitted") {
+    throw new Error("Нет отправленной попытки для завершения.");
+  }
+
+  const data = check(
+    await db.rpc("fair_test_settle", {
+      p_attempt_id: activeAttempt.attempt_id
+    })
+  );
+
+  const verification = await verifyAttempt(data);
+
+  setText(
+    "resultInfo",
+    JSON.stringify(data, null, 2) +
+    "\n\nЛокальная проверка браузером:\n" +
+    verification
+  );
+
+  activeAttempt = null;
+  showActive();
+  await loadHistory();
+}
+
+async function cancelAttempt() {
+  if (!activeAttempt || activeAttempt.status !== "prepared") {
+    throw new Error("Отменить можно только попытку до ставки.");
+  }
+
+  const data = check(
+    await db.rpc("fair_cancel_attempt", {
+      p_attempt_id: activeAttempt.attempt_id
+    })
+  );
+
+  setText(
+    "resultInfo",
+    JSON.stringify(data, null, 2) +
+    "\n\nЛокальная проверка браузером:\n" +
+    await verifyAttempt(data)
+  );
+
+  activeAttempt = null;
+  showActive();
+  await loadHistory();
+}
+
+async function runAction(action) {
+  if (!db || !currentUser) {
+    setText("connectionStatus", "Сначала подключись к тестовому проекту.");
+    return;
+  }
+
+  setBusy(true);
+
+  try {
+    await action();
+  } catch (error) {
+    setText("resultInfo", "Ошибка: " + (error.message || String(error)));
+
+    // Если ответ потерялся после фиксации на сервере,
+    // обновляем состояние и не отправляем ставку повторно вслепую.
+    try {
+      await refreshData();
+    } catch (refreshError) {
+      console.error(refreshError);
+    }
+  } finally {
+    setBusy(false);
+    updateButtons();
+  }
+}
+
+$("connectBtn").addEventListener("click", async () => {
+  setBusy(true);
+
+  try {
+    await connect();
+  } catch (error) {
+    setText(
+      "connectionStatus",
+      "Ошибка: " + (error.message || String(error))
+    );
+  } finally {
+    setBusy(false);
+    updateButtons();
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  if (db) {
+    await db.auth.signOut({ scope: "local" });
+  }
+
+  db = null;
+  currentUser = null;
+  activeAttempt = null;
+
+  $("gamePanel").hidden = true;
+  $("logoutBtn").hidden = true;
+  setText("connectionStatus", "Вышли из тестового аккаунта.");
+});
+
+$("prepareBtn").addEventListener(
+  "click",
+  () => runAction(prepareAttempt)
+);
+
+$("submitBtn").addEventListener(
+  "click",
+  () => runAction(submitBet)
+);
+
+$("settleBtn").addEventListener(
+  "click",
+  () => runAction(settleAttempt)
+);
+
+$("cancelBtn").addEventListener(
+  "click",
+  () => runAction(cancelAttempt)
+);
+
+$("refreshBtn").addEventListener(
+  "click",
+  () => runAction(refreshData)
+);
+
+$("clientSeedInput").value = makeClientSeed();
+updateButtons();
+</script>
+</body>
+</html>
