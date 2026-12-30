@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provably Fair — макет</title>
+
+<style>
+  :root {
+    --bg: #0d0f15;
+    --card: #181b24;
+    --border: #303b4d;
+    --gold: #f9bb43;
+    --text: #f4f5fa;
+    --muted: #a3aec3;
+    --green: #45db99;
+    --red: #ff6383;
+    --ice: #a9e2ff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    color: var(--text);
+    font: 16px Arial, sans-serif;
+    background:
+      radial-gradient(circle at 50% 0%, #17314b 0, transparent 380px),
+      var(--bg);
+  }
+
+  main {
+    max-width: 600px;
+    margin: auto;
+  }
+
+  h1 { font-size: 25px; }
+  h2 { font-size: 19px; }
+
+  p, small {
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .card {
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--card);
+  }
+
+  .notice {
+    padding: 14px;
+    margin-bottom: 16px;
+    border: 1px solid #f8b94055;
+    border-radius: 14px;
+    background: #f8b94010;
+    color: var(--gold);
+    line-height: 1.5;
+  }
+
+  label {
+    display: block;
+    margin: 16px 0 8px;
+    font-weight: bold;
+  }
+
+  input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #343f50;
+    border-radius: 14px;
+    background: #10121a;
+    color: white;
+    font: inherit;
+  }
+
+  input:disabled {
+    opacity: .65;
+  }
+
+  button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .primary {
+    background: linear-gradient(115deg, #ffdb71, #f5ad36);
+    color: #281b00;
+  }
+
+  .secondary {
+    border: 1px solid #343f50;
+    background: #242834;
+    color: #d4deef;
+  }
+
+  .danger {
+    border: 1px solid #ff638350;
+    background: #ff638315;
+    color: var(--red);
+  }
+
+  .field {
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 12px;
+    background: #10121a;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  .field strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .status {
+    color: var(--ice);
+    font-weight: bold;
+  }
+
+  .result {
+    color: var(--gold);
+    font-weight: bold;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  details {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  summary {
+    color: var(--ice);
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+    color: var(--ice);
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 380px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+
+<body>
+<main>
+  <h1>❄ LEGA UPGRADE</h1>
+
+  <div class="notice">
+    <strong>Это только макет.</strong>
+    Здесь нет подключения к базе, настоящих ставок или
+    криптографической проверки. Все значения ниже демонстрационные.
+  </div>
+
+  <section class="card">
+    <h2>🎮 Подготовка игры</h2>
+
+    <p>
+      Сначала игрок видит хеш сервера. После этого он может
+      изменить Client Seed и зафиксировать ставку.
+    </p>
+
+    <div class="field">
+      <strong>Статус попытки</strong>
+      <span class="status" id="status">Нет активной попытки</span>
+    </div>
+
+    <div class="field">
+      <strong>Nonce</strong>
+      <span id="nonce">—</span>
+    </div>
+
+    <div class="field">
+      <strong>Хеш Server Seed</strong>
+      <span id="serverHash">—</span>
+    </div>
+
+    <button class="secondary" id="prepareBtn" type="button">
+      1. Подготовить попытку
+    </button>
+
+    <div id="gameFields" hidden>
+      <label for="clientSeed">Client Seed</label>
+      <input id="clientSeed" type="text" maxlength="128">
+
+      <small>
+        Создаётся автоматически. Можно изменить до фиксации ставки.
+      </small>
+
+      <div class="grid">
+        <div>
+          <label for="bet">Ставка, игровые ₽</label>
+          <input
+            id="bet"
+            type="number"
+            min="1"
+            max="999000000"
+            step="1"
+            value="100">
+        </div>
+
+        <div>
+          <label for="chance">Шанс, %</label>
+          <input
+            id="chance"
+            type="number"
+            min="1"
+            max="75"
+            step="1"
+            value="45">
+        </div>
+      </div>
+
+      <button class="primary" id="submitBtn" type="button">
+        2. Зафиксировать ставку
+      </button>
+
+      <button class="danger" id="cancelBtn" type="button">
+        Отменить до фиксации
+      </button>
+    </div>
+
+    <div id="settlement" hidden>
+      <p>
+        В настоящей игре ставка на этом этапе будет зарезервирована
+        на сервере. После фиксации параметры изменить нельзя.
+      </p>
+
+      <button class="primary" id="settleBtn" type="button">
+        3. Завершить игру
+      </button>
+    </div>
+  </section>
+
+  <section class="card" id="verification" hidden>
+    <h2>🔎 Данные проверки</h2>
+
+    <p class="result" id="resultText"></p>
+
+    <div class="field">
+      <strong>Server Seed после завершения или отмены</strong>
+      <span id="revealedSeed">—</span>
+    </div>
+
+    <div class="field">
+      <strong>Client Seed</strong>
+      <span id="shownClientSeed">—</span>
+    </div>
+
+    <div class="field">
+      <strong>Nonce</strong>
+      <span id="shownNonce">—</span>
+    </div>
+
+    <div class="field">
+      <strong>HMAC и результат проверки</strong>
+      <span>В макете не рассчитываются</span>
+    </div>
+
+    <p>
+      В готовой версии здесь будут данные для самостоятельной
+      проверки конкретной завершённой игры.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>📜 История</h2>
+
+    <p id="historyEmpty">Демонстрационных попыток пока нет.</p>
+    <div id="history"></div>
+
+    <details>
+      <summary>Как будет устроена проверка</summary>
+
+      <p>
+        До ставки сервер показывает SHA-256 хеш Server Seed.
+        После завершения или отмены попытки он раскрывает Seed.
+      </p>
+
+      <p>
+        Для завершённой игры вычисляется HMAC-SHA-256:
+        ключ — байты Server Seed, сообщение —
+        <code>ClientSeed:Nonce</code> в UTF-8.
+      </p>
+
+      <p>
+        Первые 13 hex-символов HMAC образуют число N.
+        Результат: <code>N / 2^52 × 100</code>.
+        Победа: <code>N × 100 &lt; chance × 2^52</code>.
+      </p>
+
+      <p>
+        Проверка подтверждает расчёт конкретной попытки,
+        но сама по себе не доказывает полноту журнала
+        или то, что сервер не отклонял другие попытки.
+      </p>
+    </details>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  let state = "idle";
+  let nonce = 0;
+  let attempt = null;
+
+  function newClientSeed() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+
+    return Array.from(bytes, byte =>
+      byte.toString(16).padStart(2, "0")
+    ).join("");
+  }
+
+  function setEditable(editable) {
+    $("clientSeed").disabled = !editable;
+    $("bet").disabled = !editable;
+    $("chance").disabled = !editable;
+  }
+
+  function prepare() {
+    if (state !== "idle") return;
+
+    nonce += 1;
+    state = "prepared";
+
+    attempt = {
+      nonce,
+      clientSeed: "",
+      bet: null,
+      chance: null
+    };
+
+    $("status").textContent = "Подготовлена";
+    $("nonce").textContent = String(nonce);
+
+    // В настоящей игре этот хеш вернёт сервер.
+    $("serverHash").textContent =
+      "Демонстрационный хеш — не является настоящим";
+
+    $("clientSeed").value = newClientSeed();
+
+    $("prepareBtn").disabled = true;
+    $("gameFields").hidden = false;
+    $("submitBtn").hidden = false;
+    $("cancelBtn").hidden = false;
+    $("settlement").hidden = true;
+    $("verification").hidden = true;
+
+    setEditable(true);
+  }
+
+  function submit() {
+    if (state !== "prepared") return;
+
+    const clientSeed = $("clientSeed").value.trim();
+    const bet = Number($("bet").value);
+    const chance = Number($("chance").value);
+
+    if (!clientSeed) {
+      alert("Введите Client Seed.");
+      return;
+    }
+
+    if (!Number.isSafeInteger(bet) || bet < 1 || bet > 999000000) {
+      alert("Ставка должна быть целым числом от 1 до 999 000 000.");
+      return;
+    }
+
+    if (!Number.isInteger(chance) || chance < 1 || chance > 75) {
+      alert("Шанс должен быть целым числом от 1 до 75.");
+      return;
+    }
+
+    attempt.clientSeed = clientSeed;
+    attempt.bet = bet;
+    attempt.chance = chance;
+    state = "submitted";
+
+    $("status").textContent = "Ставка зафиксирована — макет";
+    $("submitBtn").hidden = true;
+    $("cancelBtn").hidden = true;
+    $("settlement").hidden = false;
+
+    setEditable(false);
+  }
+
+  function addHistory(text) {
+    $("historyEmpty").hidden = true;
+
+    const row = document.createElement("div");
+    row.className = "field";
+    row.textContent = text;
+
+    $("history").prepend(row);
+  }
+
+  function closeAttempt(cancelled) {
+    if (cancelled && state !== "prepared") return;
+    if (!cancelled && state !== "submitted") return;
+
+    const currentNonce = attempt.nonce;
+    const clientSeed = cancelled
+      ? $("clientSeed").value.trim()
+      : attempt.clientSeed;
+
+    $("status").textContent = cancelled
+      ? "Отменена — макет"
+      : "Завершена — макет";
+
+    $("resultText").textContent = cancelled
+      ? "Демонстрационная попытка отменена."
+      : "Демонстрационная попытка завершена. Исход не рассчитывался.";
+
+    $("revealedSeed").textContent =
+      "Демонстрационное значение — не настоящий Server Seed";
+
+    $("shownClientSeed").textContent = clientSeed || "—";
+    $("shownNonce").textContent = String(currentNonce);
+
+    $("verification").hidden = false;
+    $("gameFields").hidden = true;
+    $("settlement").hidden = true;
+    $("prepareBtn").disabled = false;
+
+    addHistory(
+      "Nonce " + currentNonce + " · " +
+      (cancelled ? "отменена" : "завершена") +
+      " · демонстрация"
+    );
+
+    state = "idle";
+    attempt = null;
+  }
+
+  $("prepareBtn").addEventListener("click", prepare);
+  $("submitBtn").addEventListener("click", submit);
+  $("cancelBtn").addEventListener("click", () => closeAttempt(true));
+  $("settleBtn").addEventListener("click", () => closeAttempt(false));
+})();
+</script>
+</body>
+</html>
