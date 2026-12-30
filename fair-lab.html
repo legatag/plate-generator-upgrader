@@ -393,7 +393,23 @@ async function connect() {
     }
   });
 
-  let user = check(await db.auth.getUser()).user;
+  const sessionResult = await db.auth.getSession();
+
+if (sessionResult.error) {
+  throw sessionResult.error;
+}
+
+let user = null;
+
+if (sessionResult.data.session) {
+  const userResult = await db.auth.getUser();
+
+  if (userResult.error) {
+    throw userResult.error;
+  }
+
+  user = userResult.data.user;
+}
 
   if (!user) {
     const email = $("email").value.trim();
