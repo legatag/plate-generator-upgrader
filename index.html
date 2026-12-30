@@ -813,6 +813,57 @@ input[type="range"] {
 .crash-overlay span {
   color: var(--text);
 }
+  /* Нижнее меню */
+.bottom-nav {
+  position: fixed;
+  z-index: 200;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: min(100%, 600px);
+  margin: 0;
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+
+  display: flex;
+  gap: 4px;
+  overflow: visible;
+
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: #181b24;
+  box-shadow: 0 -8px 25px #0008;
+}
+
+.bottom-nav button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 2px;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.bottom-nav button span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.bottom-nav button.active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Чтобы нижнее меню не закрывало содержимое страниц */
+#app {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+}
 </style>
 </head>
 
@@ -927,27 +978,22 @@ input[type="range"] {
     </div>
   </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="active" data-page="game" type="button">
-      ⇈ Апгрейд
-    </button>
+  <nav class="tabs bottom-nav" id="tabs" aria-label="Основное меню">
+  <button class="active" data-page="game" type="button">
+    <span>⇈</span>
+    Апгрейд
+  </button>
 
-    <button data-page="wallet" type="button">
-      Кошелёк
-    </button>
+  <button data-page="crash" type="button">
+    <span>🚀</span>
+    Краш
+  </button>
 
-   <button data-page="crash" type="button">
-  🚀 Краш
-</button>
-
-    <button data-page="profile" type="button">
-      Профиль
-    </button>
-
-    <button data-page="admin" id="adminTab" type="button" hidden>
-      👑 Админ
-    </button>
-  </nav>
+  <button data-page="profile" type="button">
+    <span>😎</span>
+    Профиль
+  </button>
+</nav>
 
   <!-- ИГРА -->
   <section class="page" id="game">
@@ -1199,16 +1245,13 @@ input[type="range"] {
   </section>
 
  <!-- ИСТОРИЯ ИГР -->
-<button data-page="crash" type="button">
-  🚀 Краш
-</button>
-    <div class="card">
-      <button class="secondary" id="refreshHistory" type="button">
-        ↻ Обновить историю
-      </button>
-      <div id="historyList"></div>
-    </div>
-  </section> <!-- ПРОФИЛЬ -->
+<!-- Скрытая секция для текущего JavaScript -->
+<section class="page" id="history" hidden>
+  <button id="refreshHistory" type="button">
+    Обновить историю
+  </button>
+  <div id="historyList"></div>
+</section> <!-- ПРОФИЛЬ -->
   <section class="page" id="profile" hidden>
     <h1>😎 Мой профиль</h1>
 
@@ -1245,6 +1288,12 @@ input[type="range"] {
     ➕ Пополнить
   </button>
 </div>
+      <button
+  class="secondary mt"
+  id="profileWalletBtn"
+  type="button">
+  💰 Открыть кошелёк
+</button>
 
       <div class="divider"></div>
 
@@ -2181,7 +2230,6 @@ input[type="range"] {
     isBlocked = data.is_blocked === true;
     wageringRemaining = Number(data.wagering_remaining);
 
-    $("adminTab").hidden = !isAdmin;
     $("adminProfileBtn").hidden = !isAdmin;
 
     $("userNickname").textContent = data.nickname || "Игрок";
@@ -3538,6 +3586,7 @@ input[type="range"] {
   bindButton("retryBtn", () => location.reload());
   bindButton("logoutBtn", logout);
   bindButton("plusBtn", () => openPage("wallet"));
+  bindButton("profileWalletBtn", () => openPage("wallet"));
   bindButton("profileWithdrawBtn", async () => {
   $("requestType").value = "withdraw";
   updateRequestLimit();
