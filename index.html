@@ -6,7 +6,7 @@
   content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f15">
 
-<title>LEGA UPGRADE</title>
+<title>Generator Upgrader</title>
 
 <script>
 window.addEventListener("error", function(event) {
@@ -765,6 +765,54 @@ input[type="range"] {
     font-size: 13px;
   }
 }
+  .crash-card {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+}
+
+.crash-preview {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  filter: blur(6px);
+  opacity: .5;
+  pointer-events: none;
+}
+
+.crash-rocket {
+  font-size: 72px;
+}
+
+.crash-multiplier {
+  margin: 18px 0;
+  color: var(--gold);
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.crash-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0d0f1570;
+  text-align: center;
+}
+
+.crash-overlay strong {
+  color: var(--gold);
+  font-size: 36px;
+}
+
+.crash-overlay span {
+  color: var(--text);
+}
 </style>
 </head>
 
@@ -776,7 +824,7 @@ input[type="range"] {
     <div class="logo auth-logo">⇈</div>
 
     <div class="auth-title">
-      LEGA <span class="gold">UPGRADE</span>
+      Generator <span class="gold">UPGRADE</span>
     </div>
 
     <div class="auth-subtitle">❄ WINTER EDITION ❄</div>
@@ -867,8 +915,8 @@ input[type="range"] {
       <div class="logo">⇈</div>
 
       <div>
-        <div class="brand-name">LEGA</div>
-        <div class="brand-subtitle">❄ WINTER UPGRADE</div>
+        <div class="brand-name">Generator</div>
+        <div class="brand-subtitle">❄ UPGRADE</div>
       </div>
     </div>
 
@@ -903,10 +951,7 @@ input[type="range"] {
 
   <!-- ИГРА -->
   <section class="page" id="game">
-    <h1>
-      Апгрейд ₽
-      <span class="badge">❄ ДЕМО-РЕЖИМ</span>
-    </h1>
+   <h1>Апгрейдер</h1>
 
     <p>
       Выбери ставку, реальный шанс и запусти вращение
@@ -1018,7 +1063,27 @@ input[type="range"] {
       </div>
     </div>
   </section>
+<!-- КРАШ — ПОКА НЕДОСТУПЕН -->
+<section class="page" id="crash" hidden>
+  <h1>🚀 Краш</h1>
+  <p>Отдельная игра находится в разработке.</p>
 
+  <div class="card crash-card">
+    <div class="crash-preview" aria-hidden="true">
+      <div class="crash-rocket">🚀</div>
+      <div class="crash-multiplier">2.00×</div>
+      <p>Общий раунд</p>
+      <button class="primary" type="button" disabled>
+        Сделать ставку
+      </button>
+    </div>
+
+    <div class="crash-overlay">
+      <strong>Скоро</strong>
+      <span>Игра ещё недоступна</span>
+    </div>
+  </div>
+</section>
   <!-- КОШЕЛЁК -->
   <section class="page" id="wallet" hidden>
     <h1>💰 Мой кошелёк</h1>
@@ -1134,9 +1199,9 @@ input[type="range"] {
   </section>
 
   <!-- ИСТОРИЯ ИГР -->
-  <section class="page" id="history" hidden>
-    <h1>📜 История игр</h1>
-    <p>Последние 100 игровых раундов</p>
+ <button data-page="crash" type="button">
+  🚀 Краш
+</button>
 
     <div class="card">
       <button class="secondary" id="refreshHistory" type="button">
@@ -1167,6 +1232,21 @@ input[type="range"] {
 
       <p>Игровой баланс</p>
       <strong class="gold" id="profileBalance">0 ₽</strong>
+      <div class="grid2 mt">
+  <button
+    class="secondary"
+    id="profileWithdrawBtn"
+    type="button">
+    ➖ Вывести
+  </button>
+
+  <button
+    class="primary"
+    id="profileDepositBtn"
+    type="button">
+    ➕ Пополнить
+  </button>
+</div>
 
       <div class="divider"></div>
 
@@ -1517,7 +1597,7 @@ input[type="range"] {
   </section>
 
   <div class="footer">
-    ❄ LEGA UPGRADE ❄
+    ❄ Generator Upgrade ❄
     <br>
     Игровые ₽ не имеют денежной стоимости.
     <br>
@@ -2456,7 +2536,7 @@ input[type="range"] {
     });
 
     $("historyList").innerHTML = rows.join("");
-    $("recentGames").innerHTML = rows.slice(0, 5).join("");
+   $("recentGames").innerHTML = rows.join("");
   }  // ЛИМИТЫ ПОПОЛНЕНИЯ И ВЫВОДА
   function updateRequestLimit() {
     const withdraw =
@@ -3460,6 +3540,17 @@ input[type="range"] {
   bindButton("retryBtn", () => location.reload());
   bindButton("logoutBtn", logout);
   bindButton("plusBtn", () => openPage("wallet"));
+  bindButton("profileWithdrawBtn", async () => {
+  $("requestType").value = "withdraw";
+  updateRequestLimit();
+  await openPage("wallet");
+});
+
+bindButton("profileDepositBtn", async () => {
+  $("requestType").value = "deposit";
+  updateRequestLimit();
+  await openPage("wallet");
+});
   bindButton("adminProfileBtn", () => openPage("admin"));
   bindButton("playBtn", play);
   bindButton("requestBtn", sendRequest);
